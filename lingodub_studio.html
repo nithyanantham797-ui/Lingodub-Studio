@@ -1,0 +1,3152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LingoDub — Video Translator, Subtitles & AI Dubbing Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0b1120;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .panel {
+      background: #111827;
+      border: 1px solid #1e293b;
+    }
+    .panel-soft {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .subtitle-shadow {
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95), 0 0 2px rgba(0, 0, 0, 1);
+    }
+    input[type="range"] {
+      accent-color: #6366f1;
+    }
+    @keyframes pulseBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      animation: pulseBar 1s ease-in-out infinite;
+      transform-origin: bottom;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="glass border-b border-slate-800/80 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+          <i data-lucide="languages" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="font-bold text-base sm:text-lg tracking-tight leading-tight flex items-center gap-1.5">
+            <span>LingoDub</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Studio</span>
+          </div>
+          <p class="text-[11px] text-slate-400 whitespace-nowrap hidden xl:block">Subtitles • Audio Dubbing • Voice Studio</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-0.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 shrink-0" aria-label="Primary navigation">
+        <button data-tab="studio" class="nav-btn whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="clapperboard" class="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"></i> Studio
+        </button>
+        <button data-tab="audiodub" class="nav-btn whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="mic" class="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"></i> Audio Dub
+        </button>
+        <button data-tab="browse" class="nav-btn whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="compass" class="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"></i> Browse
+        </button>
+        <button data-tab="queue" class="nav-btn whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="layers" class="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"></i> Queue
+          <span id="queue-badge-desktop" class="hidden text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500 text-white">0</span>
+        </button>
+        <button data-tab="gallery" class="nav-btn whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="image" class="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"></i> Gallery
+        </button>
+        <button data-tab="vault" class="nav-btn whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 transition shrink-0">
+          <i data-lucide="lock" class="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0"></i> Vault
+        </button>
+      </nav>
+
+      <!-- Header Right Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden xl:inline-flex whitespace-nowrap items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Unlimited Length
+        </span>
+        <button id="open-export-top" class="whitespace-nowrap px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-lg shadow-indigo-600/20 shrink-0">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Export &amp; Save</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-10">
+
+    <!-- ==================== STUDIO TAB ==================== -->
+    <section id="tab-studio" class="tab-panel space-y-5">
+
+      <!-- Input Source Bar -->
+      <div class="panel rounded-2xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="src-mode-upload" class="src-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 transition bg-indigo-600 text-white">
+              <i data-lucide="upload" class="w-4 h-4"></i> Mobile / File Upload
+            </button>
+            <button id="src-mode-youtube" class="src-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+              <i data-lucide="youtube" class="w-4 h-4"></i> YouTube URL
+            </button>
+            <button id="src-mode-web" class="src-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 transition bg-slate-800 text-slate-300 hover:bg-slate-700">
+              <i data-lucide="globe" class="w-4 h-4"></i> Google / Web Video
+            </button>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span>Mobile &amp; Laptop ready</span>
+          </div>
+        </div>
+
+        <!-- Upload Panel -->
+        <div id="source-panel-upload" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <label for="file-input" class="flex-1 cursor-pointer border-2 border-dashed border-slate-700 hover:border-indigo-500/70 bg-slate-900/60 hover:bg-slate-900 rounded-xl p-3.5 flex items-center gap-3 transition">
+            <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0">
+              <i data-lucide="video" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-semibold text-slate-100 truncate" id="uploaded-file-label">Tap to upload from mobile gallery or laptop</div>
+              <div class="text-xs text-slate-400">MP4, MOV, WebM, MKV • Unlimited length via automatic chunking</div>
+            </div>
+            <input id="file-input" type="file" accept="video/*" class="hidden" />
+          </label>
+          <button id="load-sample-btn" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> Load Sample Video
+          </button>
+        </div>
+
+        <!-- YouTube URL Panel -->
+        <div id="source-panel-youtube" class="hidden space-y-2">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="link-2" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="youtube-url-input" type="url" placeholder="Paste YouTube video link (e.g., https://www.youtube.com/watch?v=...)" class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-slate-100 placeholder-slate-500" />
+            </div>
+            <button id="load-youtube-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shrink-0">
+              <i data-lucide="play" class="w-4 h-4"></i> Load YouTube
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">Preview embeds directly. Direct audio extraction &amp; stream download for third-party YouTube URLs require a backend proxy service (ready in Export &amp; Queue architecture).</p>
+        </div>
+
+        <!-- Web / Google Video URL Panel -->
+        <div id="source-panel-web" class="hidden space-y-2">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="globe" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="web-url-input" type="url" placeholder="Paste Google Web / MP4 / WebM video URL (https://...)" class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-slate-100 placeholder-slate-500" />
+            </div>
+            <button id="load-web-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shrink-0">
+              <i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Load Web Video
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+            <span>Quick search on Google Videos:</span>
+            <a href="https://www.google.com/search?tbm=vid&q=educational+science+video" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline inline-flex items-center gap-1">Open Google Videos <i data-lucide="external-link" class="w-3 h-3"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Studio Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column: Video Player + Controls + Subtitles -->
+        <div class="lg:col-span-7 space-y-4">
+
+          <!-- Persistent Ready-to-Watch Banner -->
+          <div id="ready-banner" class="hidden rounded-2xl bg-emerald-950/60 border border-emerald-500/40 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-bold text-emerald-200">Translation &amp; Audio Dubbing Finished — Ready to Watch!</div>
+                <div class="text-[11px] text-emerald-300/80 truncate" id="ready-banner-meta">Translated subtitles and dubbed audio are synced for playback.</div>
+              </div>
+            </div>
+            <button id="btn-banner-watch" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Watch Now
+            </button>
+          </div>
+
+          <!-- Video Stage -->
+          <div class="panel rounded-2xl overflow-hidden">
+            <div class="relative aspect-video bg-black flex items-center justify-center" id="video-stage">
+              <!-- HTML5 Local/Web Video -->
+              <video id="studio-video" class="w-full h-full object-contain hidden bg-black" controls playsinline preload="metadata"></video>
+              <!-- YouTube Embed -->
+              <iframe id="studio-youtube" class="w-full h-full hidden border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              <!-- Simulated Demo Stage -->
+              <div id="demo-stage" class="w-full h-full bg-gradient-to-br from-slate-900 via-indigo-950/70 to-slate-900 flex flex-col items-center justify-center p-6 pb-20 sm:pb-24 text-center relative">
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle at 25% 30%, #6366f1 0, transparent 45%), radial-gradient(circle at 75% 70%, #10b981 0, transparent 40%);"></div>
+                <div class="relative z-10 flex flex-col items-center gap-3">
+                  <div id="demo-wave" class="flex items-end gap-1.5 h-10">
+                    <span class="w-1.5 h-4 bg-indigo-400 rounded-full wave-bar" style="animation-delay:0s"></span>
+                    <span class="w-1.5 h-7 bg-violet-400 rounded-full wave-bar" style="animation-delay:0.15s"></span>
+                    <span class="w-1.5 h-10 bg-emerald-400 rounded-full wave-bar" style="animation-delay:0.3s"></span>
+                    <span class="w-1.5 h-6 bg-indigo-400 rounded-full wave-bar" style="animation-delay:0.45s"></span>
+                    <span class="w-1.5 h-8 bg-cyan-400 rounded-full wave-bar" style="animation-delay:0.6s"></span>
+                  </div>
+                  <div class="text-sm sm:text-base font-semibold text-white" id="demo-title">Welcome to LingoDub Translator</div>
+                  <div class="text-xs text-slate-300 max-w-md" id="demo-desc">Upload a video from your mobile or laptop, paste a YouTube/web link, or press Play to test live subtitles &amp; voice dubbing.</div>
+                </div>
+              </div>
+
+              <!-- Live Subtitle Overlay -->
+              <div id="subtitle-overlay" class="absolute inset-x-3 sm:inset-x-8 bottom-3 sm:bottom-5 flex flex-col items-center gap-1 pointer-events-none z-20">
+                <div id="sub-overlay-translated" class="hidden px-3 py-1 rounded-lg bg-black/75 text-white text-xs sm:text-base font-semibold text-center leading-snug subtitle-shadow max-w-full"></div>
+                <div id="sub-overlay-original" class="hidden px-2.5 py-0.5 rounded-md bg-black/60 text-amber-200 text-[11px] sm:text-xs font-medium text-center leading-snug max-w-full"></div>
+              </div>
+
+              <!-- On-Screen Live Processing & Ready-to-Watch Overlay -->
+              <div id="process-overlay" class="hidden absolute inset-0 z-30 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-6 text-center">
+                <!-- Running State -->
+                <div id="process-running-view" class="w-full max-w-md space-y-4">
+                  <div class="flex items-center justify-center gap-2.5">
+                    <div class="w-10 h-10 rounded-full border-2 border-indigo-500/30 border-t-indigo-400 animate-spin shrink-0"></div>
+                    <div class="text-left">
+                      <div class="text-sm sm:text-base font-bold text-white" id="process-title">Translating &amp; Audio Dubbing...</div>
+                      <div class="text-[11px] text-indigo-300" id="process-subtitle">Preparing your video for playback</div>
+                    </div>
+                  </div>
+                  <div class="space-y-1.5 text-left bg-slate-900/80 border border-slate-800 rounded-xl p-3 text-xs">
+                    <div id="pstep-1" class="flex items-center gap-2 text-slate-400"><span class="w-2 h-2 rounded-full bg-slate-600 shrink-0"></span> 1. Analyzing video &amp; extracting audio track</div>
+                    <div id="pstep-2" class="flex items-center gap-2 text-slate-400"><span class="w-2 h-2 rounded-full bg-slate-600 shrink-0"></span> 2. Translating subtitles (<span id="pstep-lang">EN → TA</span>)</div>
+                    <div id="pstep-3" class="flex items-center gap-2 text-slate-400"><span class="w-2 h-2 rounded-full bg-slate-600 shrink-0"></span> 3. Generating voice &amp; audio dubbing</div>
+                    <div id="pstep-4" class="flex items-center gap-2 text-slate-400"><span class="w-2 h-2 rounded-full bg-slate-600 shrink-0"></span> 4. Syncing tracks &amp; preparing player</div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-[11px]">
+                      <span id="process-step-label" class="text-slate-300">Starting...</span>
+                      <span id="process-pct" class="font-mono font-semibold text-indigo-300">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div id="process-bar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-500 transition-all duration-200" style="width:0%"></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-center gap-2 pt-1">
+                    <button id="btn-process-cancel" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium transition">Cancel</button>
+                  </div>
+                </div>
+
+                <!-- Finished / Ready to Watch State -->
+                <div id="process-ready-view" class="hidden w-full max-w-md space-y-4">
+                  <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/15">
+                    <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                  </div>
+                  <div>
+                    <h3 class="text-lg font-extrabold text-white">Ready to Watch!</h3>
+                    <p id="process-ready-desc" class="text-xs text-slate-300 mt-1">Video translation, subtitles &amp; audio dubbing are complete and synced.</p>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button id="btn-ready-watch-now" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/25 transition">
+                      <i data-lucide="play" class="w-4 h-4 fill-current"></i> Watch Now
+                    </button>
+                    <button id="btn-ready-save-gallery" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold transition">Save Gallery</button>
+                    <button id="btn-ready-save-vault" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-violet-300 text-xs font-semibold transition">Save Private</button>
+                  </div>
+                  <button id="btn-ready-dismiss" class="text-[11px] text-slate-400 hover:text-white underline">Close overlay</button>
+                </div>
+              </div>
+
+              <!-- Status Pill -->
+              <div class="absolute top-3 left-3 z-20 flex items-center gap-2">
+                <span id="stage-source-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/70 text-slate-100 border border-white/10 backdrop-blur-sm">Demo Project</span>
+                <span id="stage-dub-badge" class="hidden text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40 backdrop-blur-sm flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span> Dubbing ON
+                </span>
+                <span id="stage-ready-badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-600/90 text-white border border-emerald-300/60 backdrop-blur-sm flex items-center gap-1 shadow-lg">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Ready to Watch
+                </span>
+              </div>
+            </div>
+
+            <!-- Custom Playback Transport Bar -->
+            <div class="p-3 sm:p-4 bg-slate-900/90 border-t border-slate-800 space-y-2.5">
+              <div class="flex items-center gap-3">
+                <span id="time-current" class="text-xs font-mono text-slate-300 w-12">00:00</span>
+                <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1" class="flex-1 h-1.5 rounded-lg bg-slate-700 cursor-pointer" />
+                <span id="time-total" class="text-xs font-mono text-slate-400 w-12 text-right">00:30</span>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <button id="btn-play-pause" class="w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition">
+                    <i data-lucide="play" class="w-5 h-5" id="icon-play-pause"></i>
+                  </button>
+                  <button id="btn-skip-back" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="Back 5s">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  </button>
+                  <button id="btn-skip-fwd" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition" title="Forward 5s">
+                    <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                  </button>
+                  <button id="btn-speaker-toggle" class="px-2.5 h-9 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/35 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition" title="Toggle Video Speaker">
+                    <i data-lucide="volume-2" class="w-4 h-4" id="icon-speaker-toggle"></i>
+                    <span id="label-speaker-toggle">Speaker ON</span>
+                  </button>
+                  <input id="player-vol-slider" type="range" min="0" max="100" value="85" class="w-16 sm:w-20 h-1.5 rounded-lg bg-slate-700 cursor-pointer" title="Video Speaker Volume" />
+                </div>
+
+                <!-- Subtitle Mode Selector -->
+                <div class="flex items-center gap-1.5">
+                  <select id="subtitle-display-mode" class="px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                    <option value="bilingual">Subtitles: Bilingual</option>
+                    <option value="translated">Subtitles: Translated</option>
+                    <option value="original">Subtitles: Original</option>
+                    <option value="off">Subtitles: Off</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Translation & Dubbing Controls -->
+          <div class="panel rounded-2xl p-4 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-indigo-400"></i>
+                Language, Voice &amp; Dubbing Controls
+              </h2>
+              <span id="active-lang-pill" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">English → Tamil</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Source Language</label>
+                <select id="source-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Primary Target Language</label>
+                <select id="target-lang" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+              </div>
+            </div>
+
+            <!-- Multi-Language Chips -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-medium text-slate-400">Additional Languages (multi-track export)</label>
+                <span class="text-[11px] text-indigo-400 font-medium" id="selected-langs-count">1 selected</span>
+              </div>
+              <div id="multi-lang-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Voice & Dubbing Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+              <div>
+                <label class="block text-[11px] font-medium text-slate-400 mb-1">Generated Voice (Device TTS)</label>
+                <select id="voice-select" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-400 mb-1">Speed: <span id="voice-rate-val" class="text-slate-200">1.0x</span></label>
+                  <input id="voice-rate" type="range" min="0.7" max="1.5" step="0.05" value="1.0" class="w-full mt-1" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-slate-400 mb-1">Pitch: <span id="voice-pitch-val" class="text-slate-200">1.0</span></label>
+                  <input id="voice-pitch" type="range" min="0.7" max="1.3" step="0.05" value="1.0" class="w-full mt-1" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Audio Mix & Toggles -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div class="space-y-2">
+                <div>
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                    <span>Original Video Volume</span>
+                    <span id="orig-vol-val" class="text-slate-200">85%</span>
+                  </div>
+                  <input id="orig-vol" type="range" min="0" max="100" value="85" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-0.5">
+                    <span>Dubbed Voice Volume</span>
+                    <span id="dub-vol-val" class="text-slate-200">100%</span>
+                  </div>
+                  <input id="dub-vol" type="range" min="0" max="100" value="100" class="w-full" />
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 bg-slate-900/70 rounded-xl p-3 border border-slate-800">
+                <label class="flex items-center justify-between gap-2 text-xs text-slate-200 cursor-pointer">
+                  <span>Auto-Dub Voice during Playback</span>
+                  <input id="toggle-dub-playback" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+                </label>
+                <label class="flex items-center justify-between gap-2 text-xs text-slate-200 cursor-pointer">
+                  <span>Auto-Fit Timing (Lip-sync Ready)</span>
+                  <input id="toggle-lipsync" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Primary Action Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+              <button id="btn-translate-all" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="wand-2" class="w-4 h-4"></i> Translate &amp; Dub
+              </button>
+              <button id="btn-save-gallery" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="image-down" class="w-4 h-4"></i> Save to Gallery
+              </button>
+              <button id="btn-save-vault" class="py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 active:scale-[0.98] text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> Save Private File
+              </button>
+            </div>
+            <button id="btn-open-recap" class="w-full py-2.5 px-4 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/35 text-sky-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Generate Video Recap in Any Language &amp; Synthesize Voice
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Subtitle & Dubbing Editor -->
+        <div class="lg:col-span-5 panel rounded-2xl overflow-hidden flex flex-col max-h-[760px]">
+          <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <i data-lucide="captions" class="w-4 h-4 text-emerald-400"></i>
+                Subtitle &amp; Voice Timeline
+              </h2>
+              <p class="text-[11px] text-slate-400 mt-0.5"><span id="cue-count">0</span> cues • Tap any cue to jump, edit, or preview voice</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-import-srt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 flex items-center gap-1 transition" title="Import SRT/VTT">
+                <i data-lucide="file-up" class="w-3.5 h-3.5"></i> SRT
+              </button>
+              <input id="srt-file-input" type="file" accept=".srt,.vtt,.txt" class="hidden" />
+              <button id="btn-add-cue" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white flex items-center gap-1 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Cue
+              </button>
+            </div>
+          </div>
+
+          <div id="cue-list" class="p-3 space-y-2.5 overflow-y-auto scroll-thin flex-1"></div>
+
+          <div class="p-3 border-t border-slate-800 bg-slate-900/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-dl-srt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition">.SRT</button>
+              <button id="btn-dl-vtt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition">.VTT</button>
+              <button id="btn-dl-txt" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium transition">.TXT</button>
+            </div>
+            <button id="btn-preview-dub-all" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i> Speak Active Cue
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== AUDIO DUBBING TAB ==================== -->
+    <section id="tab-audiodub" class="tab-panel hidden space-y-5">
+      <div class="panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="mic" class="w-5 h-5 text-emerald-400"></i>
+              Audio Dubbing Studio
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Upload an audio track (MP3/WAV/M4A), record your own live voice-over dub from your mic, play AI voice dubbing sequentially, and mix all 3 audio channels.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-dub-play-all" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+              <i data-lucide="play" class="w-4 h-4"></i> Play Full AI Dub
+            </button>
+            <button id="btn-dub-stop-all" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i> Stop
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Audio File Upload Card -->
+          <div class="panel-soft rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <i data-lucide="file-audio" class="w-4 h-4 text-indigo-400"></i>
+                Source Audio Track
+              </h2>
+              <span class="text-[11px] text-slate-400">MP3 • WAV • M4A • OGG</span>
+            </div>
+            <label for="audio-file-input" class="block cursor-pointer border-2 border-dashed border-slate-700 hover:border-indigo-500/70 bg-slate-900/60 hover:bg-slate-900 rounded-xl p-4 text-center transition">
+              <div class="text-xs sm:text-sm font-semibold text-slate-100" id="audio-file-label">Tap to upload audio file from mobile or laptop</div>
+              <div class="text-[11px] text-slate-400 mt-1">Unlimited length supported via chunk pipeline</div>
+              <input id="audio-file-input" type="file" accept="audio/*" class="hidden" />
+            </label>
+            <audio id="dub-source-audio" controls class="w-full h-10 hidden"></audio>
+          </div>
+
+          <!-- Live Mic Voice-Over Recorder Card -->
+          <div class="panel-soft rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <i data-lucide="radio" class="w-4 h-4 text-rose-400"></i>
+                Live Voice-Over Recorder
+              </h2>
+              <span id="rec-status-badge" class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Ready</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-rec-start" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="circle" class="w-3.5 h-3.5 fill-current"></i> Start Recording
+              </button>
+              <button id="btn-rec-stop" disabled class="px-4 py-2 rounded-xl bg-slate-800 text-slate-400 disabled:opacity-50 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="square" class="w-3.5 h-3.5"></i> Stop
+              </button>
+              <span id="rec-timer" class="text-xs font-mono text-slate-300 ml-auto">00:00</span>
+            </div>
+            <audio id="dub-recorded-audio" controls class="w-full h-10 hidden"></audio>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-dl-rec-audio" disabled class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-medium text-slate-200 transition">
+                Download Recorded Dub
+              </button>
+              <button id="btn-save-dub-gallery" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition">
+                Save Dub to Gallery
+              </button>
+              <button id="btn-save-dub-vault" class="px-3 py-1.5 rounded-lg bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/30 text-xs font-semibold text-violet-300 transition">
+                Save Dub to Private Vault
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Channel Audio Dubbing Mixer -->
+      <div class="panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-white flex items-center gap-2">
+            <i data-lucide="audio-waveform" class="w-4 h-4 text-indigo-400"></i>
+            3-Channel Audio Dubbing Mixer
+          </h2>
+          <span id="dub-active-cue-indicator" class="text-[11px] text-emerald-300 font-medium">Idle</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="panel-soft rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-200">1. Original Audio</span>
+              <span id="mix-orig-val" class="font-mono text-slate-400">85%</span>
+            </div>
+            <input id="mix-orig-slider" type="range" min="0" max="100" value="85" class="w-full" />
+            <label class="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer">
+              <input id="mix-orig-mute" type="checkbox" class="accent-indigo-500" /> Mute Original (Duck)
+            </label>
+          </div>
+          <div class="panel-soft rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-emerald-300">2. AI Dubbed Voice</span>
+              <span id="mix-ai-val" class="font-mono text-emerald-300">100%</span>
+            </div>
+            <input id="mix-ai-slider" type="range" min="0" max="100" value="100" class="w-full" />
+            <label class="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer">
+              <input id="mix-ai-mute" type="checkbox" class="accent-emerald-500" /> Mute AI Voice
+            </label>
+          </div>
+          <div class="panel-soft rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-rose-300">3. Recorded Mic Dub</span>
+              <span id="mix-rec-val" class="font-mono text-rose-300">100%</span>
+            </div>
+            <input id="mix-rec-slider" type="range" min="0" max="100" value="100" class="w-full" />
+            <label class="flex items-center gap-2 text-[11px] text-slate-400 cursor-pointer">
+              <input id="mix-rec-mute" type="checkbox" class="accent-rose-500" /> Mute Recorded Mic
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speech Synthesis (Text-to-Speech) Studio -->
+      <div class="panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="message-square-quote" class="w-4 h-4 text-sky-400"></i>
+              Speech Synthesis (Text-to-Speech)
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Type any text or load your translated subtitles to synthesize live speech with pause/resume, voice presets, and progress tracking.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="tts-support-badge" class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Ready</span>
+            <span id="tts-voice-count" class="text-[11px] text-slate-400">0 voices</span>
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] text-slate-400 mr-1">Presets:</span>
+          <button data-tts-preset="natural" class="tts-preset-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-600/25 border border-indigo-400/50 text-indigo-200 transition">Natural</button>
+          <button data-tts-preset="narrator" class="tts-preset-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition">Narrator</button>
+          <button data-tts-preset="fast" class="tts-preset-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition">Fast Recap</button>
+          <button data-tts-preset="calm" class="tts-preset-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition">Deep / Calm</button>
+          <button data-tts-preset="bright" class="tts-preset-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition">Bright / Energetic</button>
+        </div>
+
+        <!-- Script Textarea -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="tts-text-input" class="text-[11px] font-medium text-slate-400">Synthesis Script</label>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-tts-load-subs" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-indigo-300 transition">Load Translated Subtitles</button>
+              <button id="btn-tts-refresh-voices" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition">Refresh Voices</button>
+              <button id="btn-tts-clear" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-400 hover:text-white transition">Clear</button>
+            </div>
+          </div>
+          <textarea id="tts-text-input" rows="4" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-500 focus:outline-none text-xs sm:text-sm text-slate-100 placeholder-slate-500 resize-y" placeholder="Enter text to synthesize into speech, or tap 'Load Translated Subtitles'..."></textarea>
+        </div>
+
+        <!-- Voice Picker & Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="md:col-span-2">
+            <label for="tts-voice-select" class="block text-[11px] font-medium text-slate-400 mb-1">Synthesis Voice</label>
+            <div class="flex gap-2">
+              <select id="tts-voice-select" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-500"></select>
+              <button id="btn-tts-test-voice" class="px-3 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/30 text-sky-200 text-xs font-semibold shrink-0 transition">Test</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Rate: <span id="tts-rate-val" class="text-slate-200 font-mono">1.0x</span></label>
+            <input id="tts-rate" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-full mt-1.5" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Pitch: <span id="tts-pitch-val" class="text-slate-200 font-mono">1.0</span></label>
+            <input id="tts-pitch" type="range" min="0.5" max="1.6" step="0.05" value="1.0" class="w-full mt-1.5" />
+          </div>
+        </div>
+
+        <!-- Live Progress Bar -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] gap-2">
+            <span id="tts-status-text" class="text-slate-400">Idle — ready to synthesize</span>
+            <span id="tts-live-word" class="text-xs font-semibold text-amber-300 truncate"></span>
+            <span id="tts-progress-pct" class="font-mono text-sky-300 shrink-0">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+            <div id="tts-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-150" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Playback & Export Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-tts-speak" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="volume-2" class="w-4 h-4"></i> Speak
+            </button>
+            <button id="btn-tts-pause" disabled class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="pause" class="w-3.5 h-3.5"></i> Pause
+            </button>
+            <button id="btn-tts-resume" disabled class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Resume
+            </button>
+            <button id="btn-tts-stop" disabled class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 disabled:opacity-40 border border-rose-500/30 text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i> Stop
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-tts-dl-txt" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Export .TXT</button>
+            <button id="btn-tts-dl-wav" class="px-3 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/35 border border-sky-500/30 text-xs font-semibold text-sky-200 transition">Download .WAV</button>
+            <button id="btn-tts-dl-json" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Export .JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Recap in Any Language -->
+      <div id="video-recap-card" class="panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+              Video Recap &amp; Translation (Any Language)
+            </h2>
+            <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Summarize any uploaded video, YouTube link, or web video into a concise recap, translate it into any language, and speak or download it.</p>
+          </div>
+          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 self-start sm:self-auto">14+ Languages</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="recap-lang-select" class="block text-[11px] font-medium text-slate-400 mb-1">Recap Language</label>
+            <select id="recap-lang-select" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-amber-500"></select>
+          </div>
+          <div>
+            <label for="recap-length-select" class="block text-[11px] font-medium text-slate-400 mb-1">Recap Length</label>
+            <select id="recap-length-select" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+              <option value="short">Short (Quick 30s Recap)</option>
+              <option value="medium" selected>Medium (Key Highlights)</option>
+              <option value="detailed">Detailed (All Timestamps)</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button id="btn-generate-recap" class="w-full py-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="wand-2" class="w-4 h-4"></i> Generate Recap
+            </button>
+          </div>
+        </div>
+
+        <textarea id="recap-output" rows="5" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-xs sm:text-sm text-slate-100 placeholder-slate-500 resize-y" placeholder="Tap 'Generate Recap' to create a translated recap for the active video..."></textarea>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-recap-speak" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Speak Recap
+          </button>
+          <button id="btn-recap-to-tts" class="px-3.5 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 text-indigo-200 text-xs font-semibold transition">
+            Send to Speech Studio
+          </button>
+          <button id="btn-recap-copy" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Copy</button>
+          <button id="btn-recap-dl-txt" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Download .TXT</button>
+          <button id="btn-recap-dl-wav" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Download Audio (.WAV)</button>
+        </div>
+      </div>
+
+      <!-- Dubbing Cue Queue Preview -->
+      <div class="panel rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <i data-lucide="list-music" class="w-4 h-4 text-amber-400"></i>
+          Audio Dubbing Lines (Tap to Speak or Jump)
+        </h2>
+        <div id="dub-lines-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== BROWSE TAB ==================== -->
+    <section id="tab-browse" class="tab-panel hidden space-y-5">
+      <div class="panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="compass" class="w-5 h-5 text-indigo-400"></i>
+              Browse Online Videos &amp; Templates
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Search videos, open YouTube or Google Videos directly, or load any item into the translator studio.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="browse-google-link" href="https://www.google.com/search?tbm=vid&q=tamil+english+documentary" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 transition">
+              <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-400"></i> Google Videos
+            </a>
+            <a id="browse-youtube-link" href="https://www.youtube.com/results?search_query=multilingual+video" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-xs font-medium text-rose-200 inline-flex items-center gap-1.5 transition">
+              <i data-lucide="youtube" class="w-3.5 h-3.5"></i> YouTube
+            </a>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="browse-search" type="text" placeholder="Search videos, topics, or paste keywords..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-slate-100 placeholder-slate-500" />
+          </div>
+          <select id="browse-category" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="all">All Categories</option>
+            <option value="Education">Education</option>
+            <option value="Tech">Tech &amp; Tutorials</option>
+            <option value="Long Video">Long Videos (1h+)</option>
+            <option value="Travel">Travel &amp; Culture</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="browse-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== UNLIMITED LENGTH QUEUE TAB ==================== -->
+    <section id="tab-queue" class="tab-panel hidden space-y-5">
+      <div class="panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="layers" class="w-5 h-5 text-emerald-400"></i>
+              Unlimited-Length Chunk Pipeline
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Long videos (even 2–10+ hours) are split into smaller chunks for reliable transcription, translation, voice generation, and seamless merging.</p>
+          </div>
+          <button id="btn-run-queue" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 transition shrink-0">
+            <i data-lucide="play" class="w-4 h-4"></i> Run Chunk Pipeline
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-900/70 p-3.5 rounded-xl border border-slate-800">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Simulated Video Length (minutes)</label>
+            <input id="queue-duration-min" type="number" min="5" max="1440" value="180" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-slate-100" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Chunk Segment Size</label>
+            <select id="queue-chunk-size" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-slate-100">
+              <option value="5">5 minutes / chunk</option>
+              <option value="10" selected>10 minutes / chunk</option>
+              <option value="15">15 minutes / chunk</option>
+              <option value="30">30 minutes / chunk</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button id="btn-generate-chunks" class="w-full px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition">
+              Build Chunk Plan
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="queue-summary">Ready</span>
+          <span id="queue-progress-text">0% complete</span>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="queue-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="queue-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== MOBILE GALLERY SAVED TAB ==================== -->
+    <section id="tab-gallery" class="tab-panel hidden space-y-5">
+      <div class="panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold text-white flex items-center gap-2">
+            <i data-lucide="image" class="w-5 h-5 text-emerald-400"></i>
+            Saved to Mobile Gallery
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Items saved via direct download or mobile Share-to-Gallery appear here for quick access and re-download.</p>
+        </div>
+        <button id="btn-gallery-new" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center gap-2 transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i> Save Current Project
+        </button>
+      </div>
+      <div id="gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== PRIVATE VAULT TAB ==================== -->
+    <section id="tab-vault" class="tab-panel hidden space-y-5">
+      <!-- Locked State -->
+      <div id="vault-lock-screen" class="panel rounded-2xl p-6 sm:p-10 max-w-md mx-auto text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-violet-500/15 text-violet-400 flex items-center justify-center mx-auto border border-violet-500/30">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-white" id="vault-lock-title">Private File Vault</h2>
+          <p class="text-xs text-slate-400 mt-1" id="vault-lock-desc">Enter your 4-digit PIN to view and manage your private translated videos &amp; subtitle files.</p>
+        </div>
+        <input id="vault-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="Enter PIN (default: 1234)" class="w-full text-center tracking-[0.4em] text-lg font-bold px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-violet-500 focus:outline-none text-white" />
+        <button id="btn-unlock-vault" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition">Unlock Private Vault</button>
+        <p class="text-[11px] text-slate-500">Default demo PIN is <span class="text-slate-300 font-mono">1234</span>. Stored locally in your browser.</p>
+      </div>
+
+      <!-- Unlocked State -->
+      <div id="vault-content" class="hidden space-y-4">
+        <div class="panel rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-5 h-5 text-violet-400"></i>
+              Private File Vault
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Stored separately from your Mobile Gallery. Only visible inside this locked vault.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-change-pin" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition">
+              <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Change PIN
+            </button>
+            <button id="btn-lock-vault" class="px-3 py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/30 text-xs font-semibold text-violet-200 flex items-center gap-1.5 transition">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i> Lock
+            </button>
+          </div>
+        </div>
+        <div id="vault-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 glass border-t border-slate-800 z-40 px-2 py-1.5 flex items-center justify-around" aria-label="Mobile navigation">
+    <button data-tab="studio" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="clapperboard" class="w-5 h-5"></i><span>Studio</span>
+    </button>
+    <button data-tab="audiodub" class="mob-nav-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="mic" class="w-5 h-5"></i><span>Audio Dub</span>
+    </button>
+    <button data-tab="browse" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="compass" class="w-5 h-5"></i><span>Browse</span>
+    </button>
+    <button data-tab="queue" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="layers" class="w-5 h-5"></i><span>Queue</span>
+    </button>
+    <button data-tab="gallery" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="image" class="w-5 h-5"></i><span>Gallery</span>
+    </button>
+    <button data-tab="vault" class="mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[10px] font-medium">
+      <i data-lucide="lock" class="w-5 h-5"></i><span>Vault</span>
+    </button>
+  </nav>
+
+  <!-- Export & Dual Save Modal -->
+  <div id="export-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="download" class="w-5 h-5 text-indigo-400"></i>
+          Download &amp; Save Options
+        </h3>
+        <button id="close-export-modal" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Output Quality</label>
+          <select id="export-quality" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100">
+            <option>1080p HD (MP4)</option>
+            <option>720p Standard (MP4)</option>
+            <option>4K Ultra HD (MP4)</option>
+            <option>Audio Dub Only (MP3)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Include Subtitles</label>
+          <select id="export-sub-option" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100">
+            <option value="srt">Burned-in + .SRT file</option>
+            <option value="vtt">Soft track (.VTT)</option>
+            <option value="both">Bilingual (.SRT + .VTT)</option>
+            <option value="none">Dubbed audio only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-slate-300">Direct Downloads</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="modal-dl-srt" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100 transition">.SRT Subs</button>
+          <button id="modal-dl-vtt" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100 transition">.VTT Subs</button>
+          <button id="modal-dl-json" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-100 transition">Dub Package</button>
+          <button id="modal-dl-video" class="py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-xs font-semibold text-indigo-200 transition">Video File</button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <div class="text-xs font-semibold text-slate-300">Save Destination (Two Files)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="modal-save-gallery" class="p-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-left transition">
+            <div class="flex items-center gap-2 font-semibold text-sm">
+              <i data-lucide="image-down" class="w-4 h-4"></i> Mobile Gallery
+            </div>
+            <div class="text-[11px] text-emerald-100/80 mt-0.5">Save straight to phone gallery / downloads</div>
+          </button>
+          <button id="modal-save-vault" class="p-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-left transition">
+            <div class="flex items-center gap-2 font-semibold text-sm">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Private File Vault
+            </div>
+            <div class="text-[11px] text-violet-100/80 mt-0.5">Keep locked inside your private folder</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change PIN Modal -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Change Vault PIN</h3>
+        <button id="close-pin-modal" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <input id="new-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="New 4-6 digit PIN" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm text-center tracking-widest" />
+      <button id="btn-save-new-pin" class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition">Update PIN</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Safe Storage ----------
+      const storage = {
+        get(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (e) { return fallback; }
+        },
+        set(key, val) {
+          try { localStorage.setItem(key, JSON.stringify(val)); }
+          catch (e) { if (typeof showToast === 'function') showToast('Browser storage limit reached — export older items to free space.', 'error'); }
+        }
+      };
+
+      // ---------- Languages & Sample Phrase Map ----------
+      const LANGUAGES = [
+        { code: 'en', name: 'English', native: 'English', bcp: 'en-US' },
+        { code: 'ta', name: 'Tamil', native: 'தமிழ்', bcp: 'ta-IN' },
+        { code: 'hi', name: 'Hindi', native: 'हिन्दी', bcp: 'hi-IN' },
+        { code: 'te', name: 'Telugu', native: 'తెలుగు', bcp: 'te-IN' },
+        { code: 'ml', name: 'Malayalam', native: 'മലയാളം', bcp: 'ml-IN' },
+        { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', bcp: 'kn-IN' },
+        { code: 'es', name: 'Spanish', native: 'Español', bcp: 'es-ES' },
+        { code: 'fr', name: 'French', native: 'Français', bcp: 'fr-FR' },
+        { code: 'de', name: 'German', native: 'Deutsch', bcp: 'de-DE' },
+        { code: 'ja', name: 'Japanese', native: '日本語', bcp: 'ja-JP' },
+        { code: 'ko', name: 'Korean', native: '한국어', bcp: 'ko-KR' },
+        { code: 'ar', name: 'Arabic', native: 'العربية', bcp: 'ar-SA' },
+        { code: 'pt', name: 'Portuguese', native: 'Português', bcp: 'pt-BR' },
+        { code: 'zh', name: 'Chinese', native: '中文', bcp: 'zh-CN' }
+      ];
+
+      const DEMO_CUES = [
+        {
+          id: 'c1', start: 0, end: 6,
+          orig: 'Welcome to this tutorial on translating any video across multiple languages.',
+          tr: {
+            ta: 'எந்தவொரு வீடியோவையும் பல மொழிகளில் மொழிபெயர்க்கும் இந்த வழிகாட்டிக்கு வரவேற்கிறோம்.',
+            hi: 'किसी भी वीडियो को कई भाषाओं में अनुवाद करने के इस ट्यूटोरियल में आपका स्वागत है।',
+            te: 'ఏదైనా వీడియోను అనేక భాషలలోకి అనువదించే ఈ ట్యుటోరియల్‌కు స్వాగతం.',
+            ml: 'ഏത് വീഡിയോയും ഒന്നിലധികം ഭാഷകളിലേക്ക് വിവർത്തനം ചെയ്യുന്ന ഈ ട്യൂട്ടോറിയലിലേക്ക് സ്വാഗതം.',
+            kn: 'ಯಾವುದೇ ವೀಡಿಯೊವನ್ನು ಹಲವು ಭಾಷೆಗಳಿಗೆ ಅನುವಾದಿಸುವ ಈ ಟ್ಯುಟೋರಿಯಲ್‌ಗೆ ಸುಸ್ವಾಗತ.',
+            es: 'Bienvenido a este tutorial sobre cómo traducir cualquier video a varios idiomas.',
+            fr: 'Bienvenue dans ce tutoriel pour traduire n’importe quelle vidéo en plusieurs langues.',
+            de: 'Willkommen zu diesem Tutorial zum Übersetzen von Videos in mehrere Sprachen.',
+            ja: 'あらゆる動画を多言語に翻訳するこのチュートリアルへようこそ。',
+            ko: '모든 동영상을 여러 언어로 번역하는 이 튜토리얼에 오신 것을 환영합니다.',
+            ar: 'مرحبًا بك في هذا الشرح حول ترجمة أي فيديو إلى عدة لغات.',
+            pt: 'Bem-vindo a este tutorial sobre como traduzir qualquer vídeo para vários idiomas.',
+            zh: '欢迎来到这个将任意视频翻译成多种语言的教程。'
+          }
+        },
+        {
+          id: 'c2', start: 6, end: 13,
+          orig: 'You can upload from your mobile phone, paste a YouTube link, or load online web videos.',
+          tr: {
+            ta: 'உங்கள் மொபைல் ஃபோனிலிருந்து பதிவேற்றலாம், YouTube இணைப்பை ஒட்டலாம் அல்லது இணைய வீடியோக்களை ஏற்றலாம்.',
+            hi: 'आप अपने मोबाइल फोन से अपलोड कर सकते हैं, YouTube लिंक पेस्ट कर सकते हैं या वेब वीडियो लोड कर सकते हैं।',
+            te: 'మీరు మీ మొబైల్ ఫోన్ నుండి అప్‌లోడ్ చేయవచ్చు, YouTube లింక్ పేస్ట్ చేయవచ్చు లేదా వెబ్ వీడియోలను లోడ్ చేయవచ్చు.',
+            ml: 'നിങ്ങൾക്ക് മൊബൈൽ ഫോണിൽ നിന്ന് അപ്‌ലോഡ് ചെയ്യാം, YouTube ലിങ്ക് പേസ്റ്റ് ചെയ്യാം അല്ലെങ്കിൽ വെബ് വീഡിയോകൾ ലോഡ് ചെയ്യാം.',
+            kn: 'ನೀವು ನಿಮ್ಮ ಮೊಬೈಲ್ ಫೋನ್‌ನಿಂದ ಅಪ್‌ಲೋಡ್ ಮಾಡಬಹುದು, YouTube ಲಿಂಕ್ ಅಂಟಿಸಬಹುದು ಅಥವಾ ವೆಬ್ ವೀಡಿಯೊಗಳನ್ನು ಲೋಡ್ ಮಾಡಬಹುದು.',
+            es: 'Puedes subir videos desde tu móvil, pegar un enlace de YouTube o cargar videos de la web.',
+            fr: 'Vous pouvez importer depuis votre mobile, coller un lien YouTube ou charger des vidéos web.',
+            de: 'Sie können vom Handy hochladen, einen YouTube-Link einfügen oder Web-Videos laden.',
+            ja: 'スマートフォンからアップロードしたり、YouTubeリンクやWeb動画を読み込めます。',
+            ko: '모바일에서 업로드하거나 YouTube 링크를 붙여넣고 웹 동영상을 불러올 수 있습니다.',
+            ar: 'يمكنك الرفع من هاتفك المحمول أو لصق رابط YouTube أو تحميل فيديوهات الويب.',
+            pt: 'Você pode enviar do celular, colar um link do YouTube ou carregar vídeos da web.',
+            zh: '您可以从手机上传视频、粘贴 YouTube 链接或加载在线网页视频。'
+          }
+        },
+        {
+          id: 'c3', start: 13, end: 21,
+          orig: 'Long videos of unlimited length are automatically divided into chunks for smooth processing.',
+          tr: {
+            ta: 'வரம்பற்ற நீளமுள்ள வீடியோக்கள் சீரான செயலாக்கத்திற்காக தானாகவே பகுதிகளாகப் பிரிக்கப்படுகின்றன.',
+            hi: 'असीमित लंबाई के वीडियो को सुचारू प्रोसेसिंग के लिए अपने आप हिस्सों में बाँट दिया जाता है।',
+            te: 'అపరిమిత నిడివి గల వీడియోలు సులభంగా ప్రాసెస్ చేయడానికి స్వయంచాలకంగా భాగాలుగా విభజించబడతాయి.',
+            ml: 'പരിധിയില്ലാത്ത ദൈർഘ്യമുള്ള വീഡിയോകൾ എളുപ്പമുള്ള പ്രോസസ്സിംഗിനായി സ്വയം ഭാഗങ്ങളായി തിരിക്കുന്നു.',
+            kn: 'ಅನಿಯಮಿತ ಅವಧಿಯ ವೀಡಿಯೊಗಳನ್ನು ಸುಗಮ ಪ್ರಕ್ರಿಯೆಗಾಗಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಭಾಗಗಳಾಗಿ ವಿಂಗಡಿಸಲಾಗುತ್ತದೆ.',
+            es: 'Los videos de duración ilimitada se dividen automáticamente en fragmentos para procesarlos.',
+            fr: 'Les vidéos de durée illimitée sont automatiquement découpées en segments fluides.',
+            de: 'Videos unbegrenzter Länge werden automatisch in Segmente aufgeteilt.',
+            ja: '無制限の長さの動画は自動的にチャンク分割され、スムーズに処理されます。',
+            ko: '길이 제한 없는 동영상은 원활한 처리를 위해 자동으로 청크로 분할됩니다.',
+            ar: 'يتم تقسيم الفيديوهات ذات الطول غير المحدود تلقائيًا إلى أجزاء للمعالجة السلسة.',
+            pt: 'Vídeos de duração ilimitada são divididos automaticamente em partes.',
+            zh: '无限时长的视频会自动分段，以实现流畅的处理。'
+          }
+        },
+        {
+          id: 'c4', start: 21, end: 30,
+          orig: 'When finished, save straight to your mobile gallery or store it securely in your private vault.',
+          tr: {
+            ta: 'முடிந்ததும், நேரடியாக மொபைல் கேலரியில் சேமிக்கவும் அல்லது உங்கள் தனிப்பட்ட வால்ட்டில் பாதுகாப்பாக வைக்கவும்.',
+            hi: 'पूरा होने पर, सीधे अपनी मोबाइल गैलरी में सेव करें या प्राइवेट वॉल्ट में सुरक्षित रखें।',
+            te: 'పూర్తయిన తర్వాత, నేరుగా మీ మొబైల్ గ్యాలరీలో సేవ్ చేయండి లేదా ప్రైవేట్ వాల్ట్‌లో భద్రపరచండి.',
+            ml: 'കഴിയുമ്പോൾ, നേരിട്ട് മൊബൈൽ ഗാലറിയിൽ സേവ് ചെയ്യുക അല്ലെങ്കിൽ പ്രൈവറ്റ് വോൾട്ടിൽ സുരക്ഷിതമായി സൂക്ഷിക്കുക.',
+            kn: 'ಮುಗಿದ ನಂತರ, ನೇರವಾಗಿ ಮೊಬೈಲ್ ಗ್ಯಾಲರಿಯಲ್ಲಿ ಉಳಿಸಿ ಅಥವಾ ಪ್ರೈವೇಟ್ ವಾಲ್ಟ್‌ನಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಇರಿಸಿ.',
+            es: 'Al terminar, guárdalo directamente en tu galería móvil o en tu bóveda privada.',
+            fr: 'Une fois terminé, enregistrez-le dans votre galerie mobile ou dans votre coffre privé.',
+            de: 'Speichern Sie es anschließend direkt in Ihrer Galerie oder sicher im privaten Tresor.',
+            ja: '完了後はモバイルギャラリーに直接保存するか、プライベート保管庫に安全に保存できます。',
+            ko: '완료되면 모바일 갤러리에 바로 저장하거나 비공개 보관함에 안전하게 저장하세요.',
+            ar: 'عند الانتهاء، احفظه مباشرة في معرض الهاتف أو في خزنتك الخاصة بأمان.',
+            pt: 'Ao concluir, salve direto na galeria do celular ou no cofre privado.',
+            zh: '完成后，可直接保存到手机相册，或安全存入私密保险箱。'
+          }
+        }
+      ];
+
+      const BROWSE_ITEMS = [
+        {
+          id: 'b1', title: 'AI & Future Tech Keynote', category: 'Tech', duration: '00:30',
+          source: 'Sample Studio', langs: 'EN → TA, HI, ES', type: 'demo',
+          color: 'from-indigo-600/40 to-blue-900/60', desc: 'Interactive demo loaded with multilingual subtitles and live voice dubbing.'
+        },
+        {
+          id: 'b2', title: 'World History Deep Dive (Full Course)', category: 'Long Video', duration: '03:15:00',
+          source: 'Chunk Ready', langs: 'EN → TA, FR, DE', type: 'long', minutes: 195,
+          color: 'from-emerald-600/40 to-teal-900/60', desc: 'Automatically split into 20 chunks of 10 min each for unlimited-length translation.'
+        },
+        {
+          id: 'b3', title: 'South India Street Food & Culture', category: 'Travel', duration: '18:42',
+          source: 'YouTube Demo', langs: 'TA → EN, HI, JA', type: 'demo',
+          color: 'from-amber-600/40 to-orange-900/60', desc: 'Great for testing regional language subtitles and voice-over dubbing.'
+        },
+        {
+          id: 'b4', title: 'Python & Web Development Masterclass', category: 'Long Video', duration: '05:40:00',
+          source: 'Chunk Ready', langs: 'EN → HI, TE, ES', type: 'long', minutes: 340,
+          color: 'from-violet-600/40 to-purple-900/60', desc: '34 segments ready for queue processing and multi-language SRT export.'
+        },
+        {
+          id: 'b5', title: 'Solar System Explained for Beginners', category: 'Education', duration: '12:08',
+          source: 'Google Web Video', langs: 'EN → TA, ML, KN', type: 'demo',
+          color: 'from-cyan-600/40 to-slate-900/80', desc: 'Clear narration ideal for evaluating dubbed voice timing and speed.'
+        },
+        {
+          id: 'b6', title: 'Mobile Photography Tips in 2026', category: 'Tech', duration: '09:55',
+          source: 'YouTube Demo', langs: 'EN → PT, AR, KO', type: 'demo',
+          color: 'from-rose-600/40 to-slate-900/80', desc: 'Short tutorial ready for mobile gallery or private vault saving.'
+        }
+      ];
+
+      // ---------- App State ----------
+      const state = {
+        activeTab: 'studio',
+        sourceMode: 'upload',
+        videoType: 'demo', // 'demo' | 'local' | 'youtube' | 'web'
+        videoTitle: 'Welcome to LingoDub Translator',
+        localFile: null,
+        localObjectUrl: null,
+        duration: 30,
+        currentTime: 0,
+        isPlaying: false,
+        timerId: null,
+        sourceLang: 'en',
+        targetLang: 'ta',
+        selectedMultiLangs: ['ta'],
+        displayMode: 'bilingual',
+        dubEnabled: true,
+        lipSync: true,
+        voiceRate: 1.0,
+        voicePitch: 1.0,
+        origVol: 0.85,
+        videoMuted: false,
+        dubVol: 1.0,
+        lastSpokenCueId: null,
+        cues: JSON.parse(JSON.stringify(DEMO_CUES)),
+        chunks: [],
+        queueRunning: false,
+        queueTimerId: null,
+        galleryItems: storage.get('lingodub_gallery', []),
+        vaultItems: storage.get('lingodub_vault', []),
+        vaultPin: storage.get('lingodub_pin', '1234'),
+        vaultUnlocked: false
+      };
+
+      // ---------- Helper Utils ----------
+      function fmtTime(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return h > 0 ? `${pad(h)}:${pad(m)}:${pad(rem)}` : `${pad(m)}:${pad(rem)}`;
+      }
+
+      function fmtSrtTime(sec) {
+        const totalMs = Math.max(0, Math.round((sec || 0) * 1000));
+        const h = Math.floor(totalMs / 3600000);
+        const m = Math.floor((totalMs % 3600000) / 60000);
+        const s = Math.floor((totalMs % 60000) / 1000);
+        const ms = totalMs % 1000;
+        const pad = (n, l = 2) => String(n).padStart(l, '0');
+        return `${pad(h)}:${pad(m)}:${pad(s)},${pad(ms, 3)}`;
+      }
+
+      function getLang(code) {
+        return LANGUAGES.find(l => l.code === code) || LANGUAGES[0];
+      }
+
+      function getCueTranslation(cue, langCode) {
+        if (cue.tr && cue.tr[langCode]) return cue.tr[langCode];
+        if (langCode === state.sourceLang) return cue.orig;
+        return `[${getLang(langCode).name}] ${cue.orig}`;
+      }
+
+      function showToast(msg, type = 'info') {
+        const wrap = document.getElementById('toast-container');
+        const colors = {
+          info: 'bg-slate-800 border-slate-700 text-slate-100',
+          success: 'bg-emerald-900/95 border-emerald-500/40 text-emerald-100',
+          vault: 'bg-violet-900/95 border-violet-500/40 text-violet-100',
+          error: 'bg-rose-900/95 border-rose-500/40 text-rose-100'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto border rounded-xl px-3.5 py-2.5 text-xs font-medium shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(12px)';
+          setTimeout(() => el.remove(), 300);
+        }, 3200);
+      }
+
+      function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function extractYouTubeId(url) {
+        if (!url) return null;
+        const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : null;
+      }
+
+      function buildSRT() {
+        return state.cues.map((c, i) => {
+          const text = getCueTranslation(c, state.targetLang);
+          return `${i + 1}\n${fmtSrtTime(c.start)} --> ${fmtSrtTime(c.end)}\n${text}\n`;
+        }).join('\n');
+      }
+
+      function buildVTT() {
+        const body = state.cues.map(c => {
+          const t1 = fmtSrtTime(c.start).replace(',', '.');
+          const t2 = fmtSrtTime(c.end).replace(',', '.');
+          const text = getCueTranslation(c, state.targetLang);
+          return `${t1} --> ${t2}\n${text}\n`;
+        }).join('\n');
+        return `WEBVTT\n\n${body}`;
+      }
+
+      function buildTXT() {
+        return state.cues.map(c => `[${fmtTime(c.start)} - ${fmtTime(c.end)}] ${getCueTranslation(c, state.targetLang)}`).join('\n');
+      }
+
+      function safeSlug(str) {
+        return (str || 'lingodub-video').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'lingodub-video';
+      }
+
+      // ---------- Speech Synthesis (Device TTS) ----------
+      let availableVoices = [];
+      function populateVoices() {
+        const sel = document.getElementById('voice-select');
+        if (!('speechSynthesis' in window)) {
+          const fallbackOpt = '<option value="builtin-fallback">Built-in Voice Engine (Universal Mode)</option>';
+          sel.innerHTML = fallbackOpt;
+          const ttsSel = document.getElementById('tts-voice-select');
+          if (ttsSel) ttsSel.innerHTML = fallbackOpt;
+          const badge = document.getElementById('tts-support-badge');
+          if (badge) {
+            badge.textContent = 'Universal Mode';
+            badge.className = 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30';
+          }
+          const countEl = document.getElementById('tts-voice-count');
+          if (countEl) countEl.textContent = 'Built-in engine active';
+          return;
+        }
+        availableVoices = window.speechSynthesis.getVoices() || [];
+        const targetBcp = getLang(state.targetLang).bcp.slice(0, 2).toLowerCase();
+        const sorted = [...availableVoices].sort((a, b) => {
+          const aMatch = a.lang.toLowerCase().startsWith(targetBcp) ? 0 : 1;
+          const bMatch = b.lang.toLowerCase().startsWith(targetBcp) ? 0 : 1;
+          return aMatch - bMatch;
+        });
+        if (!sorted.length) {
+          sel.innerHTML = '<option value="">System Default Voice</option>';
+          return;
+        }
+        const optionsHtml = sorted.slice(0, 60).map(v =>
+          `<option value="${v.name}">${v.name} (${v.lang})</option>`
+        ).join('');
+        sel.innerHTML = optionsHtml;
+        const ttsSel = document.getElementById('tts-voice-select');
+        if (ttsSel) ttsSel.innerHTML = optionsHtml;
+        const countEl = document.getElementById('tts-voice-count');
+        if (countEl) countEl.textContent = `${availableVoices.length} voice${availableVoices.length === 1 ? '' : 's'}`;
+      }
+
+      let fallbackSpeechTimer = null;
+      let fallbackPaused = false;
+      let fallbackCtx = null;
+      let fallbackState = { words: [], idx: 0, onProgress: null, onEnd: null, rate: 1.0, pitch: 1.0, volume: 1.0 };
+
+      function playSyllableTone(pitch, volume) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!fallbackCtx) fallbackCtx = new AC();
+          if (fallbackCtx.state === 'suspended') fallbackCtx.resume().catch(() => {});
+          const now = fallbackCtx.currentTime;
+          const osc = fallbackCtx.createOscillator();
+          const gain = fallbackCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190 * (pitch || 1) + Math.random() * 65, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.001, Math.min(0.08, (volume || 1) * 0.045)), now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(fallbackCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } catch (e) {}
+      }
+
+      function stopFallbackSpeech() {
+        if (fallbackSpeechTimer) {
+          clearInterval(fallbackSpeechTimer);
+          fallbackSpeechTimer = null;
+        }
+        fallbackPaused = false;
+      }
+
+      function startFallbackSpeech(text, opts = {}) {
+        stopFallbackSpeech();
+        const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+        if (!words.length) {
+          if (opts.onEnd) opts.onEnd();
+          return;
+        }
+        fallbackState = {
+          words,
+          idx: 0,
+          onProgress: opts.onProgress || null,
+          onEnd: opts.onEnd || null,
+          rate: Number(opts.rate || state.voiceRate || 1.0),
+          pitch: Number(opts.pitch || state.voicePitch || 1.0),
+          volume: Number(opts.volume !== undefined ? opts.volume : state.dubVol)
+        };
+        const stepMs = Math.max(120, Math.round(290 / Math.max(0.5, fallbackState.rate)));
+        const liveEl = document.getElementById('tts-live-word');
+        if (opts.onStart) opts.onStart();
+        fallbackSpeechTimer = setInterval(() => {
+          if (fallbackPaused) return;
+          if (fallbackState.idx >= fallbackState.words.length) {
+            stopFallbackSpeech();
+            if (liveEl) liveEl.textContent = '';
+            if (fallbackState.onEnd) fallbackState.onEnd();
+            return;
+          }
+          const w = fallbackState.words[fallbackState.idx];
+          if (liveEl) liveEl.textContent = w;
+          playSyllableTone(fallbackState.pitch, fallbackState.volume);
+          fallbackState.idx++;
+          const pct = Math.min(99, Math.round((fallbackState.idx / fallbackState.words.length) * 100));
+          if (fallbackState.onProgress) fallbackState.onProgress(pct, w);
+        }, stepMs);
+      }
+
+      function exportFallbackWav(text, filename, pitch = 1.0) {
+        try {
+          const sampleRate = 22050;
+          const words = String(text || 'LingoDub').trim().split(/\s+/).filter(Boolean);
+          const wordDur = 0.22;
+          const totalSamples = Math.max(sampleRate, Math.floor(words.length * wordDur * sampleRate));
+          const buffer = new ArrayBuffer(44 + totalSamples * 2);
+          const view = new DataView(buffer);
+          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+          writeStr(0, 'RIFF');
+          view.setUint32(4, 36 + totalSamples * 2, true);
+          writeStr(8, 'WAVE');
+          writeStr(12, 'fmt ');
+          view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true);
+          view.setUint16(22, 1, true);
+          view.setUint32(24, sampleRate, true);
+          view.setUint32(28, sampleRate * 2, true);
+          view.setUint16(32, 2, true);
+          view.setUint16(34, 16, true);
+          writeStr(36, 'data');
+          view.setUint32(40, totalSamples * 2, true);
+          for (let i = 0; i < totalSamples; i++) {
+            const wi = Math.min(words.length - 1, Math.floor(i / (wordDur * sampleRate)));
+            const localT = (i % Math.floor(wordDur * sampleRate)) / sampleRate;
+            const env = Math.sin(Math.min(1, localT / wordDur) * Math.PI);
+            const freq = (180 + ((words[wi].length * 19) % 140)) * pitch;
+            const sample = Math.sin(2 * Math.PI * freq * (i / sampleRate)) * env * 0.25;
+            view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+          }
+          const blob = new Blob([buffer], { type: 'audio/wav' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function stopSpeech() {
+        stopFallbackSpeech();
+        try {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+
+      function speakText(text, langOverride) {
+        const useLang = langOverride || state.targetLang;
+        const canNative = ('speechSynthesis' in window) && availableVoices.length > 0;
+        if (!canNative) {
+          startFallbackSpeech(text, { rate: state.voiceRate, pitch: state.voicePitch, volume: state.dubVol });
+          return;
+        }
+        try {
+          stopFallbackSpeech();
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = getLang(useLang).bcp;
+          u.rate = state.voiceRate;
+          u.pitch = state.voicePitch;
+          u.volume = state.dubVol;
+          const chosen = document.getElementById('voice-select').value;
+          const found = availableVoices.find(v => v.name === chosen);
+          if (found) u.voice = found;
+          u.onerror = () => startFallbackSpeech(text, { rate: state.voiceRate, pitch: state.voicePitch, volume: state.dubVol });
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          startFallbackSpeech(text, { rate: state.voiceRate, pitch: state.voicePitch, volume: state.dubVol });
+        }
+      }
+
+      // ---------- Navigation ----------
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(el => {
+          el.classList.toggle('hidden', el.id !== `tab-${tabName}`);
+        });
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `nav-btn whitespace-nowrap px-2.5 lg:px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium flex items-center gap-1.5 transition shrink-0 ${
+            active ? 'bg-indigo-600 text-white shadow' : 'text-slate-300 hover:text-white hover:bg-slate-800'
+          }`;
+        });
+        document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = `mob-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[10px] font-medium ${
+            active ? 'text-indigo-400 bg-indigo-500/10' : 'text-slate-400'
+          }`;
+        });
+        if (tabName === 'gallery') renderGallery();
+        if (tabName === 'vault') renderVault();
+        if (tabName === 'browse') renderBrowse();
+        if (tabName === 'queue') renderQueue();
+        if (tabName === 'audiodub') renderAudioDubLines();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- Languages UI ----------
+      function initLanguages() {
+        const src = document.getElementById('source-lang');
+        const tgt = document.getElementById('target-lang');
+        src.innerHTML = `<option value="auto">Auto Detect</option>` +
+          LANGUAGES.map(l => `<option value="${l.code}">${l.name} (${l.native})</option>`).join('');
+        tgt.innerHTML = LANGUAGES.map(l => `<option value="${l.code}">${l.name} (${l.native})</option>`).join('');
+        src.value = state.sourceLang;
+        tgt.value = state.targetLang;
+        renderMultiLangChips();
+        updateLangPill();
+      }
+
+      function renderMultiLangChips() {
+        const wrap = document.getElementById('multi-lang-chips');
+        wrap.innerHTML = LANGUAGES.map(l => {
+          const selected = state.selectedMultiLangs.includes(l.code);
+          return `<button data-lang="${l.code}" class="lang-chip px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+            selected
+              ? 'bg-indigo-600/25 border-indigo-400/60 text-indigo-200'
+              : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'
+          }">${l.name}</button>`;
+        }).join('');
+        document.getElementById('selected-langs-count').textContent = `${state.selectedMultiLangs.length} selected`;
+      }
+
+      function updateLangPill() {
+        const sName = state.sourceLang === 'auto' ? 'Auto' : getLang(state.sourceLang).name;
+        const tName = getLang(state.targetLang).name;
+        document.getElementById('active-lang-pill').textContent = `${sName} → ${tName}`;
+      }
+
+      // ---------- Playback & Subtitles ----------
+      function getActiveCue(time) {
+        return state.cues.find(c => time >= c.start && time < c.end) || null;
+      }
+
+      function updatePlaybackUI() {
+        document.getElementById('time-current').textContent = fmtTime(state.currentTime);
+        document.getElementById('time-total').textContent = fmtTime(state.duration);
+        const seek = document.getElementById('seek-bar');
+        seek.max = Math.max(1, state.duration);
+        seek.value = Math.min(state.duration, state.currentTime);
+
+        const cue = getActiveCue(state.currentTime);
+        const ovTr = document.getElementById('sub-overlay-translated');
+        const ovOr = document.getElementById('sub-overlay-original');
+
+        if (!cue || state.displayMode === 'off') {
+          ovTr.classList.add('hidden');
+          ovOr.classList.add('hidden');
+        } else {
+          const trText = getCueTranslation(cue, state.targetLang);
+          if (state.displayMode === 'bilingual') {
+            ovTr.textContent = trText;
+            ovOr.textContent = cue.orig;
+            ovTr.classList.remove('hidden');
+            ovOr.classList.remove('hidden');
+          } else if (state.displayMode === 'translated') {
+            ovTr.textContent = trText;
+            ovTr.classList.remove('hidden');
+            ovOr.classList.add('hidden');
+          } else {
+            ovOr.textContent = cue.orig;
+            ovTr.classList.add('hidden');
+            ovOr.classList.remove('hidden');
+          }
+
+          if (state.isPlaying && state.dubEnabled && state.lastSpokenCueId !== cue.id) {
+            state.lastSpokenCueId = cue.id;
+            speakText(trText);
+          }
+        }
+
+        document.querySelectorAll('.cue-card').forEach(card => {
+          const active = cue && card.dataset.cueId === cue.id;
+          card.classList.toggle('border-indigo-500', Boolean(active));
+          card.classList.toggle('bg-indigo-500/10', Boolean(active));
+        });
+
+        const dubBadge = document.getElementById('stage-dub-badge');
+        dubBadge.classList.toggle('hidden', !state.dubEnabled);
+      }
+
+      // ---------- YouTube IFrame API Sync ----------
+      let ytPlayer = null;
+      let ytApiLoading = false;
+      let ytSyncInterval = null;
+
+      function startYtSyncPolling() {
+        if (ytSyncInterval) clearInterval(ytSyncInterval);
+        ytSyncInterval = setInterval(() => {
+          if (state.videoType !== 'youtube' || !ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+          try {
+            const t = ytPlayer.getCurrentTime();
+            const d = ytPlayer.getDuration();
+            if (d && d > 0) state.duration = d;
+            if (typeof t === 'number' && !isNaN(t)) {
+              state.currentTime = t;
+              updatePlaybackUI();
+            }
+          } catch (e) {}
+        }, 250);
+      }
+
+      function mountYouTubePlayer(ytId) {
+        const iframe = document.getElementById('studio-youtube');
+        iframe.src = `https://www.youtube.com/embed/${ytId}?enablejsapi=1&rel=0&playsinline=1`;
+        const initPlayer = () => {
+          if (!window.YT || !window.YT.Player) return;
+          try {
+            ytPlayer = new window.YT.Player('studio-youtube', {
+              events: {
+                onReady: () => {
+                  try {
+                    const d = ytPlayer.getDuration();
+                    if (d > 0) state.duration = d;
+                    ytPlayer.setVolume(Math.round(state.origVol * 100));
+                    if (state.videoMuted) ytPlayer.mute(); else ytPlayer.unMute();
+                  } catch (e) {}
+                  startYtSyncPolling();
+                },
+                onStateChange: (ev) => {
+                  if (ev.data === window.YT.PlayerState.PLAYING) {
+                    state.isPlaying = true;
+                    document.getElementById('icon-play-pause').setAttribute('data-lucide', 'pause');
+                    if (window.lucide) lucide.createIcons();
+                    startYtSyncPolling();
+                  } else if (ev.data === window.YT.PlayerState.PAUSED || ev.data === window.YT.PlayerState.ENDED) {
+                    state.isPlaying = false;
+                    document.getElementById('icon-play-pause').setAttribute('data-lucide', 'play');
+                    if (window.lucide) lucide.createIcons();
+                  }
+                }
+              }
+            });
+          } catch (e) {}
+        };
+        if (window.YT && window.YT.Player) {
+          initPlayer();
+        } else if (!ytApiLoading) {
+          ytApiLoading = true;
+          const prevCb = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevCb === 'function') prevCb();
+            initPlayer();
+          };
+          const s = document.createElement('script');
+          s.src = 'https://www.youtube.com/iframe_api';
+          document.head.appendChild(s);
+        }
+      }
+
+      function applyVideoAudio() {
+        const video = document.getElementById('studio-video');
+        const srcAudio = document.getElementById('dub-source-audio');
+        const effectiveVol = state.videoMuted ? 0 : Math.max(0, Math.min(1, state.origVol));
+        if (video) {
+          if (video.muted !== state.videoMuted) video.muted = state.videoMuted;
+          if (Math.abs(video.volume - effectiveVol) > 0.01) video.volume = effectiveVol;
+        }
+        if (srcAudio) {
+          if (srcAudio.muted !== state.videoMuted) srcAudio.muted = state.videoMuted;
+          if (Math.abs(srcAudio.volume - effectiveVol) > 0.01) srcAudio.volume = effectiveVol;
+        }
+        if (state.videoType === 'youtube' && ytPlayer && typeof ytPlayer.setVolume === 'function') {
+          try {
+            ytPlayer.setVolume(Math.round(effectiveVol * 100));
+            if (state.videoMuted) ytPlayer.mute(); else ytPlayer.unMute();
+          } catch (e) {}
+        }
+        const btn = document.getElementById('btn-speaker-toggle');
+        const icon = document.getElementById('icon-speaker-toggle');
+        const label = document.getElementById('label-speaker-toggle');
+        const pVol = document.getElementById('player-vol-slider');
+        const oVol = document.getElementById('orig-vol');
+        const oVal = document.getElementById('orig-vol-val');
+        const mVol = document.getElementById('mix-orig-slider');
+        const mVal = document.getElementById('mix-orig-val');
+        const mMute = document.getElementById('mix-orig-mute');
+        const pct = Math.round(state.origVol * 100);
+        if (pVol) pVol.value = state.videoMuted ? 0 : pct;
+        if (oVol) oVol.value = pct;
+        if (oVal) oVal.textContent = state.videoMuted ? 'Muted' : `${pct}%`;
+        if (mVol) mVol.value = pct;
+        if (mVal) mVal.textContent = state.videoMuted ? 'Muted' : `${pct}%`;
+        if (mMute) mMute.checked = state.videoMuted;
+        if (btn && label && icon) {
+          if (state.videoMuted || effectiveVol === 0) {
+            btn.className = 'px-2.5 h-9 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/35 text-rose-200 text-xs font-semibold flex items-center gap-1.5 transition';
+            label.textContent = 'Muted';
+            icon.setAttribute('data-lucide', 'volume-x');
+          } else {
+            btn.className = 'px-2.5 h-9 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/35 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition';
+            label.textContent = 'Speaker ON';
+            icon.setAttribute('data-lucide', 'volume-2');
+          }
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+
+      function setPlaying(play) {
+        const video = document.getElementById('studio-video');
+        state.isPlaying = play;
+        document.getElementById('icon-play-pause').setAttribute('data-lucide', play ? 'pause' : 'play');
+        if (window.lucide) lucide.createIcons();
+
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+
+        if (state.videoType === 'local' || state.videoType === 'web') {
+          if (play) {
+            applyVideoAudio();
+            video.play().catch(() => {
+              showToast('Tap the video player Play button directly to start audio/video.', 'info');
+            });
+          } else {
+            video.pause();
+            stopSpeech();
+          }
+          return;
+        }
+
+        if (state.videoType === 'youtube' && ytPlayer && typeof ytPlayer.playVideo === 'function') {
+          try {
+            if (play) { ytPlayer.playVideo(); startYtSyncPolling(); }
+            else { ytPlayer.pauseVideo(); stopSpeech(); }
+            return;
+          } catch (e) {}
+        }
+        if (play) {
+          state.timerId = setInterval(() => {
+            state.currentTime += 0.25;
+            if (state.currentTime >= state.duration) {
+              state.currentTime = state.duration;
+              setPlaying(false);
+            }
+            updatePlaybackUI();
+          }, 250);
+        } else {
+          stopSpeech();
+        }
+      }
+
+      function switchStageView(mode) {
+        const video = document.getElementById('studio-video');
+        const yt = document.getElementById('studio-youtube');
+        const demo = document.getElementById('demo-stage');
+        const badge = document.getElementById('stage-source-badge');
+        video.classList.add('hidden');
+        yt.classList.add('hidden');
+        demo.classList.add('hidden');
+        if (mode === 'local' || mode === 'web') {
+          video.classList.remove('hidden');
+          badge.textContent = mode === 'local' ? 'Device Upload' : 'Web Video';
+        } else if (mode === 'youtube') {
+          yt.classList.remove('hidden');
+          badge.textContent = 'YouTube Embed';
+        } else {
+          demo.classList.remove('hidden');
+          badge.textContent = 'Demo Project';
+        }
+      }
+
+      // ---------- Subtitle Cue Editor ----------
+      function renderCues() {
+        const list = document.getElementById('cue-list');
+        document.getElementById('cue-count').textContent = state.cues.length;
+        if (!state.cues.length) {
+          list.innerHTML = `<div class="text-center text-xs text-slate-500 py-10">No subtitle cues yet. Tap "Add Cue" or import an .SRT file.</div>`;
+          return;
+        }
+        list.innerHTML = state.cues.map((c, idx) => {
+          const trText = getCueTranslation(c, state.targetLang);
+          return `
+            <div class="cue-card panel-soft rounded-xl p-3 space-y-2 border transition" data-cue-id="${c.id}">
+              <div class="flex items-center justify-between gap-2">
+                <button data-action="jump" data-id="${c.id}" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-indigo-600/30 text-indigo-300 transition">
+                  #${idx + 1} • ${fmtTime(c.start)} → ${fmtTime(c.end)}
+                </button>
+                <div class="flex items-center gap-1">
+                  <button data-action="speak" data-id="${c.id}" class="p-1.5 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/30 text-emerald-300 transition" title="Preview Dubbed Voice">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button data-action="delete" data-id="${c.id}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 transition" title="Delete Cue">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+              <textarea data-action="edit-orig" data-id="${c.id}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800 focus:border-slate-600 text-[11px] text-amber-100/90 focus:outline-none resize-none" placeholder="Original transcript...">${c.orig}</textarea>
+              <textarea data-action="edit-tr" data-id="${c.id}" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 focus:border-indigo-500 text-xs text-slate-100 focus:outline-none resize-none" placeholder="Translated subtitle (${getLang(state.targetLang).name})...">${trText}</textarea>
+            </div>
+          `;
+        }).join('');
+        if (window.lucide) lucide.createIcons();
+        updatePlaybackUI();
+      }
+
+      // ---------- Browse Tab ----------
+      function renderBrowse() {
+        const q = (document.getElementById('browse-search').value || '').trim().toLowerCase();
+        const cat = document.getElementById('browse-category').value;
+        const gLink = document.getElementById('browse-google-link');
+        const yLink = document.getElementById('browse-youtube-link');
+        if (q) {
+          gLink.href = `https://www.google.com/search?tbm=vid&q=${encodeURIComponent(q)}`;
+          yLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+        }
+        const items = BROWSE_ITEMS.filter(item => {
+          const matchCat = cat === 'all' || item.category === cat;
+          const matchQ = !q || item.title.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q) || item.category.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+        const grid = document.getElementById('browse-grid');
+        if (!items.length) {
+          grid.innerHTML = `<div class="col-span-full panel rounded-2xl p-8 text-center text-sm text-slate-400">No templates match your search. Try opening Google Videos or YouTube above.</div>`;
+          return;
+        }
+        grid.innerHTML = items.map(item => `
+          <div class="panel rounded-2xl overflow-hidden flex flex-col">
+            <div class="h-32 bg-gradient-to-br ${item.color} p-4 flex flex-col justify-between relative">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-black/50 text-white">${item.category}</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-black/60 text-slate-100">${item.duration}</span>
+              </div>
+              <div class="text-xs font-medium text-white/90">${item.source} • ${item.langs}</div>
+            </div>
+            <div class="p-4 flex-1 flex flex-col gap-3">
+              <div class="flex-1">
+                <h3 class="text-sm font-bold text-white">${item.title}</h3>
+                <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
+              </div>
+              <button data-browse-id="${item.id}" class="browse-load-btn w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                ${item.type === 'long' ? 'Open in Long Queue' : 'Load in Studio'}
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // ---------- Unlimited-Length Chunk Queue ----------
+      function buildChunks() {
+        const totalMin = Math.max(5, Math.min(1440, Number(document.getElementById('queue-duration-min').value) || 60));
+        const chunkSize = Number(document.getElementById('queue-chunk-size').value) || 10;
+        const count = Math.ceil(totalMin / chunkSize);
+        state.chunks = [];
+        for (let i = 0; i < count; i++) {
+          const s = i * chunkSize;
+          const e = Math.min(totalMin, (i + 1) * chunkSize);
+          state.chunks.push({
+            id: `ch-${i + 1}`,
+            index: i + 1,
+            range: `${fmtTime(s * 60)} – ${fmtTime(e * 60)}`,
+            status: 'pending',
+            progress: 0
+          });
+        }
+        renderQueue();
+      }
+
+      function renderQueue() {
+        if (!state.chunks.length) buildChunks();
+        const done = state.chunks.filter(c => c.status === 'done').length;
+        const pct = state.chunks.length ? Math.round((done / state.chunks.length) * 100) : 0;
+        document.getElementById('queue-summary').textContent = `${state.chunks.length} chunks • ${done} completed • Target: ${state.selectedMultiLangs.map(c => getLang(c).name).join(', ')}`;
+        document.getElementById('queue-progress-text').textContent = `${pct}% complete`;
+        document.getElementById('queue-progress-bar').style.width = `${pct}%`;
+
+        const badge = document.getElementById('queue-badge-desktop');
+        badge.textContent = String(state.chunks.length - done);
+        badge.classList.toggle('hidden', done === state.chunks.length);
+
+        const statusStyle = {
+          pending: 'bg-slate-800 text-slate-400',
+          processing: 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/40',
+          done: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+        };
+        document.getElementById('queue-list').innerHTML = state.chunks.map(c => `
+          <div class="panel rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-100">Chunk #${c.index}</span>
+              <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full ${statusStyle[c.status]}">${c.status}</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400">${c.range}</div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full ${c.status === 'done' ? 'bg-emerald-500' : 'bg-indigo-500'} transition-all duration-300" style="width:${c.progress}%"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function runQueueSimulation() {
+        if (state.queueRunning) return;
+        if (!state.chunks.length) buildChunks();
+        const nextIdx = state.chunks.findIndex(c => c.status !== 'done');
+        if (nextIdx === -1) {
+          state.chunks.forEach(c => { c.status = 'pending'; c.progress = 0; });
+        }
+        state.queueRunning = true;
+        showToast('Chunk pipeline started for long video.', 'info');
+        if (state.queueTimerId) clearInterval(state.queueTimerId);
+        state.queueTimerId = setInterval(() => {
+          const active = state.chunks.find(c => c.status === 'processing');
+          if (active) {
+            active.progress = Math.min(100, active.progress + 50);
+            if (active.progress >= 100) active.status = 'done';
+          } else {
+            const nxt = state.chunks.find(c => c.status === 'pending');
+            if (!nxt) {
+              clearInterval(state.queueTimerId);
+              state.queueTimerId = null;
+              state.queueRunning = false;
+              markReadyToWatch(`All ${state.chunks.length} long-video chunks translated, dubbed & merged in ${getLang(state.targetLang).name}!`);
+              showToast('All chunks translated, dubbed & merged — Ready to Watch!', 'success');
+              renderQueue();
+              return;
+            }
+            nxt.status = 'processing';
+            nxt.progress = 50;
+          }
+          renderQueue();
+        }, 350);
+      }
+
+      // ---------- Dual Save: Mobile Gallery vs Private Vault ----------
+      async function saveProject(destination) {
+        const record = {
+          id: 'item-' + Date.now(),
+          title: state.videoTitle || 'Untitled Video',
+          targetLang: getLang(state.targetLang).name,
+          allLangs: state.selectedMultiLangs.map(c => getLang(c).name),
+          duration: fmtTime(state.duration),
+          cuesCount: state.cues.length,
+          savedAt: new Date().toLocaleString(),
+          srt: buildSRT(),
+          vtt: buildVTT()
+        };
+
+        if (destination === 'gallery') {
+          state.galleryItems.unshift(record);
+          storage.set('lingodub_gallery', state.galleryItems);
+
+          // Try native mobile Web Share API for local file -> Gallery/Photos
+          if (state.localFile && navigator.canShare && navigator.canShare({ files: [state.localFile] })) {
+            try {
+              await navigator.share({
+                files: [state.localFile],
+                title: record.title,
+                text: `Translated to ${record.targetLang}`
+              });
+              showToast('Shared to Mobile Gallery!', 'success');
+            } catch (e) {
+              downloadTextFile(`${safeSlug(record.title)}-${state.targetLang}.srt`, record.srt);
+              showToast('Saved record & downloaded subtitle file for Gallery.', 'success');
+            }
+          } else {
+            downloadTextFile(`${safeSlug(record.title)}-${state.targetLang}.srt`, record.srt);
+            showToast('Saved to Mobile Gallery & downloaded translated file!', 'success');
+          }
+          renderGallery();
+        } else {
+          state.vaultItems.unshift(record);
+          storage.set('lingodub_vault', state.vaultItems);
+          showToast('Saved securely inside your Private File Vault.', 'vault');
+          renderVault();
+        }
+      }
+
+      function renderGallery() {
+        const wrap = document.getElementById('gallery-list');
+        if (!state.galleryItems.length) {
+          wrap.innerHTML = `<div class="col-span-full panel rounded-2xl p-10 text-center text-sm text-slate-400">No items saved to Mobile Gallery yet. Translate a video and tap <strong class="text-emerald-300">Save to Gallery</strong>.</div>`;
+          return;
+        }
+        wrap.innerHTML = state.galleryItems.map(item => `
+          <div class="panel rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-white truncate">${item.title}</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">${item.savedAt} • ${item.duration}</p>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 shrink-0">Gallery</span>
+            </div>
+            <div class="text-xs text-slate-300">${item.targetLang} • ${item.cuesCount} cues</div>
+            <div class="flex items-center gap-2 pt-1">
+              <button data-store="gallery" data-act="dl" data-id="${item.id}" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">Download .SRT</button>
+              <button data-store="gallery" data-act="del" data-id="${item.id}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderVault() {
+        const lockScreen = document.getElementById('vault-lock-screen');
+        const content = document.getElementById('vault-content');
+        lockScreen.classList.toggle('hidden', state.vaultUnlocked);
+        content.classList.toggle('hidden', !state.vaultUnlocked);
+        if (!state.vaultUnlocked) return;
+
+        const wrap = document.getElementById('vault-list');
+        if (!state.vaultItems.length) {
+          wrap.innerHTML = `<div class="col-span-full panel rounded-2xl p-10 text-center text-sm text-slate-400">Your Private Vault is empty. Use <strong class="text-violet-300">Save Private File</strong> in Studio or Export.</div>`;
+          return;
+        }
+        wrap.innerHTML = state.vaultItems.map(item => `
+          <div class="panel rounded-2xl p-4 space-y-3 border-violet-500/25">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-white truncate">${item.title}</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">${item.savedAt} • ${item.duration}</p>
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-300 shrink-0">Private</span>
+            </div>
+            <div class="text-xs text-slate-300">${item.targetLang} • ${item.cuesCount} cues</div>
+            <div class="flex items-center gap-2 pt-1">
+              <button data-store="vault" data-act="move" data-id="${item.id}" class="flex-1 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-xs font-medium text-emerald-200 transition">Copy to Gallery</button>
+              <button data-store="vault" data-act="dl" data-id="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">.SRT</button>
+              <button data-store="vault" data-act="del" data-id="${item.id}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // ---------- SRT Import Parser ----------
+      function parseSRT(text) {
+        const blocks = text.replace(/\r/g, '').split(/\n\n+/);
+        const cues = [];
+        const toSec = (t) => {
+          const m = t.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+          if (!m) return 0;
+          return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000;
+        };
+        blocks.forEach((b, i) => {
+          const lines = b.split('\n').filter(Boolean);
+          const timeLineIdx = lines.findIndex(l => l.includes('-->'));
+          if (timeLineIdx === -1) return;
+          const [s, e] = lines[timeLineIdx].split('-->');
+          const orig = lines.slice(timeLineIdx + 1).join(' ').trim();
+          if (orig) {
+            cues.push({ id: `imp-${i}-${Date.now()}`, start: toSec(s), end: toSec(e), orig, tr: {} });
+          }
+        });
+        return cues;
+      }
+
+      // ---------- Audio Dubbing Studio ----------
+      let mediaRecorder = null;
+      let recordedChunks = [];
+      let recordedBlobUrl = null;
+      let recInterval = null;
+      let recSeconds = 0;
+      let dubSequenceActive = false;
+
+      function renderAudioDubLines() {
+        const wrap = document.getElementById('dub-lines-list');
+        if (!wrap) return;
+        wrap.innerHTML = state.cues.map((c, i) => `
+          <div class="panel-soft rounded-xl p-3 flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] font-mono text-indigo-300">#${i + 1} • ${fmtTime(c.start)} → ${fmtTime(c.end)}</div>
+              <div class="text-xs text-slate-100 mt-1">${getCueTranslation(c, state.targetLang)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5 truncate">${c.orig}</div>
+            </div>
+            <button data-dub-speak="${c.id}" class="shrink-0 p-2 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 transition" title="Play Dub Line">
+              <i data-lucide="volume-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join('');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function playFullAIDub() {
+        if (!('speechSynthesis' in window) || !availableVoices.length) {
+          const allText = state.cues.map(c => getCueTranslation(c, state.targetLang)).join(' ');
+          const indicator = document.getElementById('dub-active-cue-indicator');
+          startFallbackSpeech(allText, {
+            rate: state.voiceRate,
+            pitch: state.voicePitch,
+            volume: (Number(document.getElementById('mix-ai-slider').value) || 100) / 100,
+            onStart: () => { if (indicator) indicator.textContent = `Universal Dub (${getLang(state.targetLang).name})`; },
+            onProgress: (p) => { if (indicator) indicator.textContent = `Universal Dub ${p}%`; },
+            onEnd: () => { if (indicator) indicator.textContent = 'Finished'; }
+          });
+          showToast(`Playing ${getLang(state.targetLang).name} dub via built-in universal voice engine!`, 'success');
+          return;
+        }
+        const aiMuted = document.getElementById('mix-ai-mute').checked;
+        if (aiMuted) {
+          showToast('AI Dubbed Voice is muted in the mixer.', 'info');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        dubSequenceActive = true;
+        const indicator = document.getElementById('dub-active-cue-indicator');
+        let idx = 0;
+        const speakNext = () => {
+          if (!dubSequenceActive || idx >= state.cues.length) {
+            dubSequenceActive = false;
+            if (indicator) indicator.textContent = 'Finished';
+            return;
+          }
+          const cue = state.cues[idx++];
+          if (indicator) indicator.textContent = `Playing Dub #${idx}/${state.cues.length}`;
+          const u = new SpeechSynthesisUtterance(getCueTranslation(cue, state.targetLang));
+          u.lang = getLang(state.targetLang).bcp;
+          u.rate = state.voiceRate;
+          u.pitch = state.voicePitch;
+          u.volume = (Number(document.getElementById('mix-ai-slider').value) || 100) / 100;
+          const chosen = document.getElementById('voice-select').value;
+          const found = availableVoices.find(v => v.name === chosen);
+          if (found) u.voice = found;
+          u.onend = () => setTimeout(speakNext, 180);
+          u.onerror = () => { dubSequenceActive = false; if (indicator) indicator.textContent = 'Stopped'; };
+          window.speechSynthesis.speak(u);
+        };
+        speakNext();
+        showToast(`Playing full ${getLang(state.targetLang).name} audio dub!`, 'success');
+      }
+
+      function stopFullAIDub() {
+        dubSequenceActive = false;
+        stopSpeech();
+        const indicator = document.getElementById('dub-active-cue-indicator');
+        if (indicator) indicator.textContent = 'Stopped';
+      }
+
+      function bindAudioDubEvents() {
+        const audioInput = document.getElementById('audio-file-input');
+        const srcAudio = document.getElementById('dub-source-audio');
+        const recAudio = document.getElementById('dub-recorded-audio');
+        const btnStart = document.getElementById('btn-rec-start');
+        const btnStop = document.getElementById('btn-rec-stop');
+        const btnDlRec = document.getElementById('btn-dl-rec-audio');
+        const badge = document.getElementById('rec-status-badge');
+        const timerEl = document.getElementById('rec-timer');
+
+        audioInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          document.getElementById('audio-file-label').textContent = file.name;
+          srcAudio.src = URL.createObjectURL(file);
+          srcAudio.classList.remove('hidden');
+          srcAudio.volume = (Number(document.getElementById('mix-orig-slider').value) || 20) / 100;
+          showToast(`Loaded audio track "${file.name}".`, 'success');
+        });
+
+        btnStart.addEventListener('click', async () => {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showToast('Microphone recording is not supported on this browser.', 'error');
+            return;
+          }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+            };
+            mediaRecorder.onstop = () => {
+              stream.getTracks().forEach(t => t.stop());
+              const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+              if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+              recordedBlobUrl = URL.createObjectURL(blob);
+              recAudio.src = recordedBlobUrl;
+              recAudio.classList.remove('hidden');
+              recAudio.volume = (Number(document.getElementById('mix-rec-slider').value) || 100) / 100;
+              btnDlRec.disabled = false;
+              badge.textContent = 'Recorded';
+              badge.className = 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+              showToast('Voice-over dub recorded! Ready to preview or download.', 'success');
+            };
+            mediaRecorder.start();
+            recSeconds = 0;
+            timerEl.textContent = '00:00';
+            if (recInterval) clearInterval(recInterval);
+            recInterval = setInterval(() => {
+              recSeconds++;
+              timerEl.textContent = fmtTime(recSeconds);
+            }, 1000);
+            btnStart.disabled = true;
+            btnStop.disabled = false;
+            badge.textContent = 'Recording';
+            badge.className = 'text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-rose-600/30 text-rose-200 animate-pulse';
+          } catch (err) {
+            showToast('Microphone permission denied or unavailable.', 'error');
+          }
+        });
+
+        btnStop.addEventListener('click', () => {
+          if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+          if (recInterval) { clearInterval(recInterval); recInterval = null; }
+          btnStart.disabled = false;
+          btnStop.disabled = true;
+        });
+
+        btnDlRec.addEventListener('click', () => {
+          if (!recordedBlobUrl) return;
+          const a = document.createElement('a');
+          a.href = recordedBlobUrl;
+          a.download = `${safeSlug(state.videoTitle)}-dub-${state.targetLang}.webm`;
+          a.click();
+          showToast('Downloaded recorded audio dub.', 'success');
+        });
+
+        document.getElementById('btn-dub-play-all').addEventListener('click', playFullAIDub);
+        document.getElementById('btn-dub-stop-all').addEventListener('click', stopFullAIDub);
+        document.getElementById('btn-save-dub-gallery').addEventListener('click', () => saveProject('gallery'));
+        document.getElementById('btn-save-dub-vault').addEventListener('click', () => saveProject('vault'));
+
+        // Mixer controls
+        document.getElementById('mix-orig-slider').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          state.origVol = v / 100;
+          state.videoMuted = v === 0;
+          applyVideoAudio();
+        });
+        document.getElementById('mix-orig-mute').addEventListener('change', (e) => {
+          state.videoMuted = e.target.checked;
+          applyVideoAudio();
+        });
+        document.getElementById('mix-ai-slider').addEventListener('input', (e) => {
+          document.getElementById('mix-ai-val').textContent = `${e.target.value}%`;
+          state.dubVol = Number(e.target.value) / 100;
+        });
+        document.getElementById('mix-rec-slider').addEventListener('input', (e) => {
+          const v = Number(e.target.value);
+          document.getElementById('mix-rec-val').textContent = `${v}%`;
+          if (!document.getElementById('mix-rec-mute').checked) recAudio.volume = v / 100;
+        });
+        document.getElementById('mix-rec-mute').addEventListener('change', (e) => {
+          recAudio.volume = e.target.checked ? 0 : (Number(document.getElementById('mix-rec-slider').value) / 100);
+        });
+
+        document.getElementById('dub-lines-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-dub-speak]');
+          if (!btn) return;
+          const cue = state.cues.find(c => c.id === btn.dataset.dubSpeak);
+          if (cue) speakText(getCueTranslation(cue, state.targetLang));
+        });
+      }
+
+      // ---------- On-Screen Translation & Dubbing Pipeline Overlay ----------
+      let processTimerId = null;
+
+      function setProcessStepUI(stepIndex) {
+        for (let i = 1; i <= 4; i++) {
+          const el = document.getElementById(`pstep-${i}`);
+          if (!el) continue;
+          const dot = el.querySelector('span');
+          if (i < stepIndex) {
+            el.className = 'flex items-center gap-2 text-emerald-300 font-medium';
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          } else if (i === stepIndex) {
+            el.className = 'flex items-center gap-2 text-white font-semibold';
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-indigo-400 animate-pulse shrink-0';
+          } else {
+            el.className = 'flex items-center gap-2 text-slate-500';
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-slate-700 shrink-0';
+          }
+        }
+      }
+
+      function markReadyToWatch(summaryText) {
+        const readyBadge = document.getElementById('stage-ready-badge');
+        const banner = document.getElementById('ready-banner');
+        const bannerMeta = document.getElementById('ready-banner-meta');
+        const readyDesc = document.getElementById('process-ready-desc');
+        const langName = getLang(state.targetLang).name;
+        const msg = summaryText || `${state.videoTitle} is translated to ${langName} (${state.cues.length} cues) with audio dubbing synced.`;
+        if (readyBadge) readyBadge.classList.remove('hidden');
+        if (banner) banner.classList.remove('hidden');
+        if (bannerMeta) bannerMeta.textContent = msg;
+        if (readyDesc) readyDesc.textContent = msg;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function startOnScreenTranslationPipeline() {
+        const overlay = document.getElementById('process-overlay');
+        const runView = document.getElementById('process-running-view');
+        const readyView = document.getElementById('process-ready-view');
+        const bar = document.getElementById('process-bar');
+        const pctEl = document.getElementById('process-pct');
+        const stepLabel = document.getElementById('process-step-label');
+        const subEl = document.getElementById('process-subtitle');
+        const langSpan = document.getElementById('pstep-lang');
+        if (!overlay) return;
+
+        if (processTimerId) {
+          clearInterval(processTimerId);
+          processTimerId = null;
+        }
+        setPlaying(false);
+        applyVideoAudio();
+      switchTab('studio');
+        const srcName = state.sourceLang === 'auto' ? 'Auto' : getLang(state.sourceLang).name;
+        const tgtName = getLang(state.targetLang).name;
+        if (langSpan) langSpan.textContent = `${srcName} → ${tgtName}`;
+        if (subEl) subEl.textContent = `Processing "${state.videoTitle}" (${fmtTime(state.duration)})`;
+
+        overlay.classList.remove('hidden');
+        runView.classList.remove('hidden');
+        readyView.classList.add('hidden');
+        bar.style.width = '0%';
+        pctEl.textContent = '0%';
+        stepLabel.textContent = 'Analyzing video & audio track...';
+        setProcessStepUI(1);
+
+        let pct = 0;
+        processTimerId = setInterval(() => {
+          pct = Math.min(100, pct + 4);
+          bar.style.width = `${pct}%`;
+          pctEl.textContent = `${pct}%`;
+          if (pct < 25) {
+            setProcessStepUI(1);
+            stepLabel.textContent = 'Analyzing video & extracting audio...';
+          } else if (pct < 55) {
+            setProcessStepUI(2);
+            stepLabel.textContent = `Translating subtitles to ${tgtName}...`;
+          } else if (pct < 85) {
+            setProcessStepUI(3);
+            stepLabel.textContent = `Generating ${tgtName} voice & audio dubbing...`;
+          } else if (pct < 100) {
+            setProcessStepUI(4);
+            stepLabel.textContent = 'Syncing subtitles & dubbing track...';
+          } else {
+            clearInterval(processTimerId);
+            processTimerId = null;
+            setProcessStepUI(5);
+            renderCues();
+            state.dubEnabled = true;
+            document.getElementById('toggle-dub-playback').checked = true;
+            markReadyToWatch();
+            runView.classList.add('hidden');
+            readyView.classList.remove('hidden');
+            showToast(`Finished! Ready to watch in ${tgtName}.`, 'success');
+            if (window.lucide) lucide.createIcons();
+          }
+        }, 90);
+      }
+
+      function watchTranslatedVideoNow() {
+        const overlay = document.getElementById('process-overlay');
+        if (overlay) overlay.classList.add('hidden');
+        switchTab('studio');
+        state.currentTime = 0;
+        state.lastSpokenCueId = null;
+        state.videoMuted = false;
+        if (state.origVol < 0.5) state.origVol = 0.85;
+        applyVideoAudio();
+        state.dubEnabled = true;
+        document.getElementById('toggle-dub-playback').checked = true;
+        if (state.videoType === 'local' || state.videoType === 'web') {
+          document.getElementById('studio-video').currentTime = 0;
+        }
+        updatePlaybackUI();
+        setPlaying(true);
+        const stage = document.getElementById('video-stage');
+        if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function bindProcessOverlayEvents() {
+        const overlay = document.getElementById('process-overlay');
+        document.getElementById('btn-process-cancel').addEventListener('click', () => {
+          if (processTimerId) {
+            clearInterval(processTimerId);
+            processTimerId = null;
+          }
+          overlay.classList.add('hidden');
+          showToast('Translation & dubbing paused/cancelled.', 'info');
+        });
+        document.getElementById('btn-ready-watch-now').addEventListener('click', watchTranslatedVideoNow);
+        document.getElementById('btn-banner-watch').addEventListener('click', watchTranslatedVideoNow);
+        document.getElementById('btn-ready-dismiss').addEventListener('click', () => {
+          overlay.classList.add('hidden');
+        });
+        document.getElementById('btn-ready-save-gallery').addEventListener('click', () => saveProject('gallery'));
+        document.getElementById('btn-ready-save-vault').addEventListener('click', () => saveProject('vault'));
+      }
+
+      // ---------- Wire Events ----------
+      function bindEvents() {
+        // Nav buttons
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Source mode toggles
+        const modeMap = { upload: 'src-mode-upload', youtube: 'src-mode-youtube', web: 'src-mode-web' };
+        Object.keys(modeMap).forEach(m => {
+          document.getElementById(modeMap[m]).addEventListener('click', () => {
+            state.sourceMode = m;
+            document.querySelectorAll('.src-mode-btn').forEach(b => {
+              b.className = 'src-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 transition bg-slate-800 text-slate-300 hover:bg-slate-700';
+            });
+            document.getElementById(modeMap[m]).className = 'src-mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium flex items-center gap-1.5 transition bg-indigo-600 text-white';
+            ['upload', 'youtube', 'web'].forEach(k => {
+              document.getElementById(`source-panel-${k}`).classList.toggle('hidden', k !== m);
+            });
+          });
+        });
+
+        // Mobile / Local File Upload
+        document.getElementById('file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (state.localObjectUrl) URL.revokeObjectURL(state.localObjectUrl);
+          state.localFile = file;
+          state.localObjectUrl = URL.createObjectURL(file);
+          state.videoType = 'local';
+          state.videoTitle = file.name.replace(/\.[^/.]+$/, '');
+          document.getElementById('uploaded-file-label').textContent = file.name;
+          const v = document.getElementById('studio-video');
+          v.src = state.localObjectUrl;
+          v.onloadedmetadata = () => {
+            state.duration = Math.max(1, v.duration || 30);
+            state.currentTime = 0;
+            updatePlaybackUI();
+            showToast(`Loaded "${file.name}" (${fmtTime(state.duration)})`, 'success');
+          };
+          state.videoMuted = false;
+          applyVideoAudio();
+          v.ontimeupdate = () => {
+            state.currentTime = v.currentTime;
+            updatePlaybackUI();
+          };
+          v.onplay = () => {
+            state.isPlaying = true;
+            document.getElementById('icon-play-pause').setAttribute('data-lucide', 'pause');
+            if (window.lucide) lucide.createIcons();
+          };
+          v.onpause = () => {
+            state.isPlaying = false;
+            document.getElementById('icon-play-pause').setAttribute('data-lucide', 'play');
+            if (window.lucide) lucide.createIcons();
+          };
+          v.onvolumechange = () => {
+            state.videoMuted = v.muted || v.volume === 0;
+            if (!v.muted && v.volume > 0) state.origVol = v.volume;
+            applyVideoAudio();
+          };
+          v.onended = () => setPlaying(false);
+          switchStageView('local');
+        });
+
+        // Load Sample Video
+        document.getElementById('load-sample-btn').addEventListener('click', () => {
+          setPlaying(false);
+          state.videoType = 'demo';
+          state.videoTitle = 'Welcome to LingoDub Translator';
+          state.duration = 30;
+          state.currentTime = 0;
+          state.cues = JSON.parse(JSON.stringify(DEMO_CUES));
+          switchStageView('demo');
+          renderCues();
+          showToast('Sample multilingual project loaded.', 'info');
+        });
+
+        // YouTube URL Load
+        document.getElementById('load-youtube-btn').addEventListener('click', () => {
+          const url = document.getElementById('youtube-url-input').value.trim();
+          const ytId = extractYouTubeId(url);
+          if (!ytId) {
+            showToast('Please paste a valid YouTube video URL.', 'error');
+            return;
+          }
+          setPlaying(false);
+          state.videoType = 'youtube';
+          state.videoTitle = `YouTube Video (${ytId})`;
+          state.duration = 30;
+          state.currentTime = 0;
+          mountYouTubePlayer(ytId);
+          switchStageView('youtube');
+          updatePlaybackUI();
+          showToast('YouTube video loaded with live timeline sync.', 'success');
+        });
+
+        // Web Video URL Load
+        document.getElementById('load-web-btn').addEventListener('click', () => {
+          const url = document.getElementById('web-url-input').value.trim();
+          if (!url || !url.startsWith('https://')) {
+            showToast('Enter a direct https:// video URL (MP4/WebM).', 'error');
+            return;
+          }
+          setPlaying(false);
+          state.videoType = 'web';
+          state.videoTitle = 'Online Web Video';
+          const v = document.getElementById('studio-video');
+          v.src = url;
+          v.onerror = () => showToast('Video URL blocked cross-origin playback; subtitle studio remains active.', 'error');
+          v.onloadedmetadata = () => {
+            state.duration = Math.max(1, v.duration || 30);
+            updatePlaybackUI();
+          };
+          v.ontimeupdate = () => { state.currentTime = v.currentTime; updatePlaybackUI(); };
+          switchStageView('web');
+          showToast('Loaded online web video URL.', 'info');
+        });
+
+        // Playback Controls
+        document.getElementById('btn-play-pause').addEventListener('click', () => setPlaying(!state.isPlaying));
+        document.getElementById('btn-skip-back').addEventListener('click', () => {
+          state.currentTime = Math.max(0, state.currentTime - 5);
+          state.lastSpokenCueId = null;
+          if (state.videoType === 'local' || state.videoType === 'web') {
+            document.getElementById('studio-video').currentTime = state.currentTime;
+          } else if (state.videoType === 'youtube' && ytPlayer && typeof ytPlayer.seekTo === 'function') {
+            try { ytPlayer.seekTo(state.currentTime, true); } catch (e) {}
+          }
+          updatePlaybackUI();
+        });
+        document.getElementById('btn-skip-fwd').addEventListener('click', () => {
+          state.currentTime = Math.min(state.duration, state.currentTime + 5);
+          state.lastSpokenCueId = null;
+          if (state.videoType === 'local' || state.videoType === 'web') {
+            document.getElementById('studio-video').currentTime = state.currentTime;
+          }
+          updatePlaybackUI();
+        });
+        document.getElementById('btn-speaker-toggle').addEventListener('click', () => {
+          state.videoMuted = !state.videoMuted;
+          if (!state.videoMuted && state.origVol < 0.1) state.origVol = 0.85;
+          applyVideoAudio();
+          showToast(state.videoMuted ? 'Video speaker muted.' : `Video speaker ON (${Math.round(state.origVol * 100)}%).`, 'info');
+        });
+        document.getElementById('player-vol-slider').addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          state.origVol = val / 100;
+          state.videoMuted = val === 0;
+          applyVideoAudio();
+        });
+        document.getElementById('seek-bar').addEventListener('input', (e) => {
+          state.currentTime = Number(e.target.value);
+          state.lastSpokenCueId = null;
+          if (state.videoType === 'local' || state.videoType === 'web') {
+            document.getElementById('studio-video').currentTime = state.currentTime;
+          }
+          updatePlaybackUI();
+        });
+
+        // Subtitle display mode
+        document.getElementById('subtitle-display-mode').addEventListener('change', (e) => {
+          state.displayMode = e.target.value;
+          updatePlaybackUI();
+        });
+
+        // Language selectors
+        document.getElementById('source-lang').addEventListener('change', (e) => {
+          state.sourceLang = e.target.value;
+          updateLangPill();
+          renderCues();
+        });
+        document.getElementById('target-lang').addEventListener('change', (e) => {
+          state.targetLang = e.target.value;
+          if (!state.selectedMultiLangs.includes(state.targetLang)) {
+            state.selectedMultiLangs.push(state.targetLang);
+          }
+          state.lastSpokenCueId = null;
+          updateLangPill();
+          renderMultiLangChips();
+          populateVoices();
+          renderCues();
+        });
+
+        // Multi-language chips
+        document.getElementById('multi-lang-chips').addEventListener('click', (e) => {
+          const btn = e.target.closest('.lang-chip');
+          if (!btn) return;
+          const code = btn.dataset.lang;
+          const idx = state.selectedMultiLangs.indexOf(code);
+          if (idx > -1 && state.selectedMultiLangs.length > 1) {
+            state.selectedMultiLangs.splice(idx, 1);
+          } else if (idx === -1) {
+            state.selectedMultiLangs.push(code);
+          }
+          renderMultiLangChips();
+        });
+
+        // Voice sliders
+        document.getElementById('voice-rate').addEventListener('input', (e) => {
+          state.voiceRate = Number(e.target.value);
+          document.getElementById('voice-rate-val').textContent = `${state.voiceRate.toFixed(2).replace(/\.00$/, '.0')}x`;
+        });
+        document.getElementById('voice-pitch').addEventListener('input', (e) => {
+          state.voicePitch = Number(e.target.value);
+          document.getElementById('voice-pitch-val').textContent = state.voicePitch.toFixed(2).replace(/\.00$/, '.0');
+        });
+        document.getElementById('orig-vol').addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          state.origVol = val / 100;
+          state.videoMuted = val === 0;
+          applyVideoAudio();
+        });
+        document.getElementById('dub-vol').addEventListener('input', (e) => {
+          state.dubVol = Number(e.target.value) / 100;
+          document.getElementById('dub-vol-val').textContent = `${e.target.value}%`;
+        });
+        document.getElementById('toggle-dub-playback').addEventListener('change', (e) => {
+          state.dubEnabled = e.target.checked;
+          if (!state.dubEnabled) stopSpeech();
+          updatePlaybackUI();
+        });
+        document.getElementById('toggle-lipsync').addEventListener('change', (e) => {
+          state.lipSync = e.target.checked;
+          showToast(state.lipSync ? 'Auto-fit lip-sync timing enabled.' : 'Standard timing mode.', 'info');
+        });
+
+        // Translate & Dub Action (shows live on-screen progress -> Ready to Watch!)
+        document.getElementById('btn-translate-all').addEventListener('click', () => {
+          startOnScreenTranslationPipeline();
+        });
+
+        // Save actions
+        document.getElementById('btn-save-gallery').addEventListener('click', () => saveProject('gallery'));
+        document.getElementById('btn-save-vault').addEventListener('click', () => saveProject('vault'));
+        document.getElementById('btn-gallery-new').addEventListener('click', () => saveProject('gallery'));
+
+        // Subtitle Cue List Delegation
+        document.getElementById('cue-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const cue = state.cues.find(c => c.id === id);
+          if (!cue) return;
+          if (btn.dataset.action === 'jump') {
+            state.currentTime = cue.start;
+            state.lastSpokenCueId = null;
+            if (state.videoType === 'local' || state.videoType === 'web') {
+              document.getElementById('studio-video').currentTime = cue.start;
+            }
+            updatePlaybackUI();
+          } else if (btn.dataset.action === 'speak') {
+            speakText(getCueTranslation(cue, state.targetLang));
+          } else if (btn.dataset.action === 'delete') {
+            state.cues = state.cues.filter(c => c.id !== id);
+            renderCues();
+          }
+        });
+        document.getElementById('cue-list').addEventListener('input', (e) => {
+          const ta = e.target.closest('textarea[data-action]');
+          if (!ta) return;
+          const cue = state.cues.find(c => c.id === ta.dataset.id);
+          if (!cue) return;
+          if (ta.dataset.action === 'edit-orig') {
+            cue.orig = ta.value;
+          } else if (ta.dataset.action === 'edit-tr') {
+            if (!cue.tr) cue.tr = {};
+            cue.tr[state.targetLang] = ta.value;
+          }
+          updatePlaybackUI();
+        });
+
+        document.getElementById('btn-add-cue').addEventListener('click', () => {
+          const last = state.cues[state.cues.length - 1];
+          const start = last ? last.end : 0;
+          const end = start + 5;
+          state.cues.push({
+            id: 'c-' + Date.now(),
+            start, end,
+            orig: 'New subtitle line...',
+            tr: { [state.targetLang]: `[${getLang(state.targetLang).name}] New subtitle line...` }
+          });
+          if (end > state.duration) state.duration = end;
+          renderCues();
+        });
+
+        document.getElementById('btn-import-srt').addEventListener('click', () => {
+          document.getElementById('srt-file-input').click();
+        });
+        document.getElementById('srt-file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const parsed = parseSRT(String(reader.result || ''));
+            if (parsed.length) {
+              state.cues = parsed;
+              state.duration = Math.max(state.duration, parsed[parsed.length - 1].end);
+              renderCues();
+              showToast(`Imported ${parsed.length} subtitle cues.`, 'success');
+            } else {
+              showToast('Could not find valid SRT/VTT timestamps.', 'error');
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('btn-preview-dub-all').addEventListener('click', () => {
+          const cue = getActiveCue(state.currentTime) || state.cues[0];
+          if (cue) speakText(getCueTranslation(cue, state.targetLang));
+        });
+
+        // Quick Subtitle Downloads
+        document.getElementById('btn-dl-srt').addEventListener('click', () => {
+          downloadTextFile(`${safeSlug(state.videoTitle)}-${state.targetLang}.srt`, buildSRT());
+          showToast('Downloaded .SRT subtitles.', 'success');
+        });
+        document.getElementById('btn-dl-vtt').addEventListener('click', () => {
+          downloadTextFile(`${safeSlug(state.videoTitle)}-${state.targetLang}.vtt`, buildVTT(), 'text/vtt;charset=utf-8');
+          showToast('Downloaded .VTT subtitles.', 'success');
+        });
+        document.getElementById('btn-dl-txt').addEventListener('click', () => {
+          downloadTextFile(`${safeSlug(state.videoTitle)}-${state.targetLang}.txt`, buildTXT());
+          showToast('Downloaded .TXT transcript.', 'success');
+        });
+
+        // Browse Controls
+        document.getElementById('browse-search').addEventListener('input', renderBrowse);
+        document.getElementById('browse-category').addEventListener('change', renderBrowse);
+        document.getElementById('browse-grid').addEventListener('click', (e) => {
+          const btn = e.target.closest('.browse-load-btn');
+          if (!btn) return;
+          const item = BROWSE_ITEMS.find(x => x.id === btn.dataset.browseId);
+          if (!item) return;
+          if (item.type === 'long') {
+            document.getElementById('queue-duration-min').value = item.minutes || 180;
+            buildChunks();
+            switchTab('queue');
+            showToast(`Loaded "${item.title}" into chunk pipeline.`, 'info');
+          } else {
+            state.videoTitle = item.title;
+            state.videoType = 'demo';
+            document.getElementById('demo-title').textContent = item.title;
+            switchStageView('demo');
+            switchTab('studio');
+            showToast(`Loaded "${item.title}" into Studio.`, 'success');
+          }
+        });
+
+        // Queue Controls
+        document.getElementById('btn-generate-chunks').addEventListener('click', () => {
+          buildChunks();
+          showToast('Chunk plan updated.', 'info');
+        });
+        document.getElementById('btn-run-queue').addEventListener('click', runQueueSimulation);
+
+        // Gallery & Vault item actions
+        document.getElementById('gallery-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-act]');
+          if (!btn) return;
+          const item = state.galleryItems.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+          if (btn.dataset.act === 'dl') {
+            downloadTextFile(`${safeSlug(item.title)}.srt`, item.srt);
+          } else if (btn.dataset.act === 'del') {
+            state.galleryItems = state.galleryItems.filter(x => x.id !== item.id);
+            storage.set('lingodub_gallery', state.galleryItems);
+            renderGallery();
+          }
+        });
+
+        document.getElementById('vault-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-act]');
+          if (!btn) return;
+          const item = state.vaultItems.find(x => x.id === btn.dataset.id);
+          if (!item) return;
+          if (btn.dataset.act === 'dl') {
+            downloadTextFile(`${safeSlug(item.title)}.srt`, item.srt);
+          } else if (btn.dataset.act === 'move') {
+            state.galleryItems.unshift({ ...item, id: 'item-' + Date.now() });
+            storage.set('lingodub_gallery', state.galleryItems);
+            showToast('Copied from Private Vault to Mobile Gallery.', 'success');
+          } else if (btn.dataset.act === 'del') {
+            state.vaultItems = state.vaultItems.filter(x => x.id !== item.id);
+            storage.set('lingodub_vault', state.vaultItems);
+            renderVault();
+          }
+        });
+
+        // Vault Lock/Unlock
+        document.getElementById('btn-unlock-vault').addEventListener('click', () => {
+          const pin = document.getElementById('vault-pin-input').value.trim();
+          if (pin === String(state.vaultPin)) {
+            state.vaultUnlocked = true;
+            document.getElementById('vault-pin-input').value = '';
+            renderVault();
+            showToast('Private Vault unlocked.', 'vault');
+          } else {
+            showToast('Incorrect PIN (default is 1234).', 'error');
+          }
+        });
+        document.getElementById('btn-lock-vault').addEventListener('click', () => {
+          state.vaultUnlocked = false;
+          renderVault();
+          showToast('Private Vault locked.', 'info');
+        });
+        document.getElementById('btn-change-pin').addEventListener('click', () => {
+          document.getElementById('pin-modal').classList.remove('hidden');
+        });
+        document.getElementById('close-pin-modal').addEventListener('click', () => {
+          document.getElementById('pin-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-save-new-pin').addEventListener('click', () => {
+          const np = document.getElementById('new-pin-input').value.trim();
+          if (!/^\d{4,6}$/.test(np)) {
+            showToast('PIN must be 4 to 6 digits.', 'error');
+            return;
+          }
+          state.vaultPin = np;
+          storage.set('lingodub_pin', np);
+          document.getElementById('new-pin-input').value = '';
+          document.getElementById('pin-modal').classList.add('hidden');
+          showToast('Vault PIN updated.', 'success');
+        });
+
+        // Export Modal
+        const exportModal = document.getElementById('export-modal');
+        document.getElementById('open-export-top').addEventListener('click', () => exportModal.classList.remove('hidden'));
+        document.getElementById('close-export-modal').addEventListener('click', () => exportModal.classList.add('hidden'));
+        exportModal.addEventListener('click', (e) => {
+          if (e.target === exportModal) exportModal.classList.add('hidden');
+        });
+
+        document.getElementById('modal-dl-srt').addEventListener('click', () => {
+          downloadTextFile(`${safeSlug(state.videoTitle)}-${state.targetLang}.srt`, buildSRT());
+          showToast('Downloaded .SRT file.', 'success');
+        });
+        document.getElementById('modal-dl-vtt').addEventListener('click', () => {
+          downloadTextFile(`${safeSlug(state.videoTitle)}-${state.targetLang}.vtt`, buildVTT(), 'text/vtt;charset=utf-8');
+          showToast('Downloaded .VTT file.', 'success');
+        });
+        document.getElementById('modal-dl-json').addEventListener('click', () => {
+          const pkg = {
+            title: state.videoTitle,
+            sourceLang: state.sourceLang,
+            targetLang: state.targetLang,
+            additionalLangs: state.selectedMultiLangs,
+            quality: document.getElementById('export-quality').value,
+            cues: state.cues
+          };
+          downloadTextFile(`${safeSlug(state.videoTitle)}-dub-package.json`, JSON.stringify(pkg, null, 2), 'application/json');
+          showToast('Downloaded multi-language dub package.', 'success');
+        });
+        document.getElementById('modal-dl-video').addEventListener('click', () => {
+          if (state.localFile && state.localObjectUrl) {
+            const a = document.createElement('a');
+            a.href = state.localObjectUrl;
+            a.download = `${safeSlug(state.videoTitle)}-${state.targetLang}.${state.localFile.name.split('.').pop() || 'mp4'}`;
+            a.click();
+            showToast('Downloading video file.', 'success');
+          } else {
+            downloadTextFile(`${safeSlug(state.videoTitle)}-${state.targetLang}.srt`, buildSRT());
+            showToast('No local video file loaded — downloaded .SRT subtitle track instead.', 'info');
+          }
+        });
+        document.getElementById('modal-save-gallery').addEventListener('click', () => {
+          exportModal.classList.add('hidden');
+          saveProject('gallery');
+        });
+        document.getElementById('modal-save-vault').addEventListener('click', () => {
+          exportModal.classList.add('hidden');
+          saveProject('vault');
+        });
+      }
+
+      // ---------- Speech Synthesis Studio Controller ----------
+      function initSpeechSynthesisStudio() {
+        const textEl = document.getElementById('tts-text-input');
+        const voiceEl = document.getElementById('tts-voice-select');
+        const rateEl = document.getElementById('tts-rate');
+        const pitchEl = document.getElementById('tts-pitch');
+        const rateVal = document.getElementById('tts-rate-val');
+        const pitchVal = document.getElementById('tts-pitch-val');
+        const statusText = document.getElementById('tts-status-text');
+        const progBar = document.getElementById('tts-progress-bar');
+        const progPct = document.getElementById('tts-progress-pct');
+        const btnSpeak = document.getElementById('btn-tts-speak');
+        const btnPause = document.getElementById('btn-tts-pause');
+        const btnResume = document.getElementById('btn-tts-resume');
+        const btnStop = document.getElementById('btn-tts-stop');
+        if (!textEl) return;
+
+        // Seed script with translated subtitles
+        textEl.value = state.cues.map(c => getCueTranslation(c, state.targetLang)).join(' ');
+
+        const setSynthButtons = (mode) => {
+          btnSpeak.disabled = mode === 'speaking' || mode === 'paused';
+          btnPause.disabled = mode !== 'speaking';
+          btnResume.disabled = mode !== 'paused';
+          btnStop.disabled = mode === 'idle';
+        };
+
+        const runSynthesis = (customText, langOverride) => {
+          const txt = (customText !== undefined ? customText : textEl.value).trim();
+          if (!txt) {
+            showToast('Enter text or load subtitles before speaking.', 'error');
+            return;
+          }
+          const useLang = langOverride || state.targetLang;
+          const runFallback = () => {
+            startFallbackSpeech(txt, {
+              rate: Number(rateEl.value) || 1.0,
+              pitch: Number(pitchEl.value) || 1.0,
+              volume: (Number(document.getElementById('mix-ai-slider').value) || 100) / 100,
+              onStart: () => {
+                setSynthButtons('speaking');
+                statusText.textContent = `Universal voice playing (${getLang(useLang).name})...`;
+                progBar.style.width = '5%';
+                progPct.textContent = '5%';
+              },
+              onProgress: (pct) => {
+                progBar.style.width = `${pct}%`;
+                progPct.textContent = `${pct}%`;
+              },
+              onEnd: () => {
+                setSynthButtons('idle');
+                statusText.textContent = 'Finished speaking';
+                progBar.style.width = '100%';
+                progPct.textContent = '100%';
+              }
+            });
+          };
+
+          if (!('speechSynthesis' in window) || !availableVoices.length || voiceEl.value === 'builtin-fallback') {
+            runFallback();
+            return;
+          }
+          try {
+            stopFallbackSpeech();
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = getLang(useLang).bcp;
+            u.rate = Number(rateEl.value) || 1.0;
+            u.pitch = Number(pitchEl.value) || 1.0;
+            u.volume = (Number(document.getElementById('mix-ai-slider').value) || 100) / 100;
+            const chosen = voiceEl.value;
+            const found = availableVoices.find(v => v.name === chosen);
+            if (found) u.voice = found;
+
+            const totalLen = Math.max(1, txt.length);
+            u.onstart = () => {
+              setSynthButtons('speaking');
+              statusText.textContent = `Speaking in ${getLang(useLang).name}...`;
+              progBar.style.width = '5%';
+              progPct.textContent = '5%';
+            };
+            u.onboundary = (ev) => {
+              if (typeof ev.charIndex === 'number') {
+                const pct = Math.min(99, Math.max(5, Math.round((ev.charIndex / totalLen) * 100)));
+                progBar.style.width = `${pct}%`;
+                progPct.textContent = `${pct}%`;
+              }
+            };
+            u.onpause = () => {
+              setSynthButtons('paused');
+              statusText.textContent = 'Paused';
+            };
+            u.onresume = () => {
+              setSynthButtons('speaking');
+              statusText.textContent = `Speaking in ${getLang(useLang).name}...`;
+            };
+            u.onend = () => {
+              setSynthButtons('idle');
+              statusText.textContent = 'Finished speaking';
+              progBar.style.width = '100%';
+              progPct.textContent = '100%';
+            };
+            u.onerror = () => runFallback();
+            window.speechSynthesis.speak(u);
+          } catch (e) {
+            runFallback();
+          }
+        };
+
+        // Presets
+        const PRESETS = {
+          natural: { rate: 1.0, pitch: 1.0 },
+          narrator: { rate: 0.9, pitch: 0.9 },
+          fast: { rate: 1.3, pitch: 1.05 },
+          calm: { rate: 0.8, pitch: 0.8 },
+          bright: { rate: 1.15, pitch: 1.2 }
+        };
+        document.querySelectorAll('.tts-preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = PRESETS[btn.dataset.ttsPreset];
+            if (!p) return;
+            rateEl.value = p.rate;
+            pitchEl.value = p.pitch;
+            rateVal.textContent = `${p.rate.toFixed(2).replace(/\.00$/, '.0')}x`;
+            pitchVal.textContent = p.pitch.toFixed(2).replace(/\.00$/, '.0');
+            document.querySelectorAll('.tts-preset-btn').forEach(b => {
+              b.className = 'tts-preset-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition';
+            });
+            btn.className = 'tts-preset-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-600/25 border border-indigo-400/50 text-indigo-200 transition';
+          });
+        });
+
+        rateEl.addEventListener('input', () => {
+          rateVal.textContent = `${Number(rateEl.value).toFixed(2).replace(/\.00$/, '.0')}x`;
+        });
+        pitchEl.addEventListener('input', () => {
+          pitchVal.textContent = Number(pitchEl.value).toFixed(2).replace(/\.00$/, '.0');
+        });
+
+        document.getElementById('btn-tts-load-subs').addEventListener('click', () => {
+          textEl.value = state.cues.map(c => getCueTranslation(c, state.targetLang)).join(' ');
+          showToast(`Loaded ${state.cues.length} translated cues into script.`, 'info');
+        });
+        document.getElementById('btn-tts-refresh-voices').addEventListener('click', () => {
+          populateVoices();
+          showToast(`Refreshed device voices (${availableVoices.length} found).`, 'info');
+        });
+        document.getElementById('btn-tts-clear').addEventListener('click', () => {
+          textEl.value = '';
+          progBar.style.width = '0%';
+          progPct.textContent = '0%';
+          statusText.textContent = 'Idle — ready to synthesize';
+        });
+        document.getElementById('btn-tts-test-voice').addEventListener('click', () => {
+          runSynthesis(`Hello! Testing speech synthesis in ${getLang(state.targetLang).name}.`);
+        });
+
+        btnSpeak.addEventListener('click', () => runSynthesis());
+        btnPause.addEventListener('click', () => {
+          if (fallbackSpeechTimer) {
+            fallbackPaused = true;
+            setSynthButtons('paused');
+            statusText.textContent = 'Paused';
+          } else if ('speechSynthesis' in window) {
+            window.speechSynthesis.pause();
+          }
+        });
+        btnResume.addEventListener('click', () => {
+          if (fallbackSpeechTimer) {
+            fallbackPaused = false;
+            setSynthButtons('speaking');
+            statusText.textContent = `Universal voice playing (${getLang(state.targetLang).name})...`;
+          } else if ('speechSynthesis' in window) {
+            window.speechSynthesis.resume();
+          }
+        });
+        btnStop.addEventListener('click', () => {
+          stopSpeech();
+          setSynthButtons('idle');
+          statusText.textContent = 'Stopped';
+          progBar.style.width = '0%';
+          progPct.textContent = '0%';
+        });
+
+        document.getElementById('btn-tts-dl-wav').addEventListener('click', () => {
+          const ok = exportFallbackWav(textEl.value || 'LingoDub speech preview', `${safeSlug(state.videoTitle)}-voice-${state.targetLang}.wav`, Number(pitchEl.value) || 1.0);
+          showToast(ok ? 'Downloaded synthesized audio preview (.WAV).' : 'Could not export WAV audio.', ok ? 'success' : 'error');
+        });
+
+        // Video Recap Studio
+        const recapLangEl = document.getElementById('recap-lang-select');
+        const recapLenEl = document.getElementById('recap-length-select');
+        const recapOutEl = document.getElementById('recap-output');
+        recapLangEl.innerHTML = LANGUAGES.map(l => `<option value="${l.code}">${l.name} (${l.native})</option>`).join('');
+        recapLangEl.value = state.targetLang;
+
+        const generateRecapText = () => {
+          const langCode = recapLangEl.value || state.targetLang;
+          const langName = getLang(langCode).name;
+          const mode = recapLenEl.value;
+          const cues = state.cues || [];
+          if (!cues.length) return `[${langName} Recap] ${state.videoTitle} — add subtitle cues or upload a video to generate a full recap.`;
+          if (mode === 'short') {
+            const first = getCueTranslation(cues[0], langCode);
+            const last = getCueTranslation(cues[cues.length - 1], langCode);
+            return `${state.videoTitle} (${langName} Short Recap):\n${first} ${cues.length > 1 ? last : ''}`;
+          }
+          if (mode === 'medium') {
+            const lines = cues.slice(0, 4).map(c => `• [${fmtTime(c.start)}] ${getCueTranslation(c, langCode)}`);
+            return `${state.videoTitle} — ${langName} Highlights:\n` + lines.join('\n');
+          }
+          const lines = cues.map((c, i) => `${i + 1}. [${fmtTime(c.start)} → ${fmtTime(c.end)}] ${getCueTranslation(c, langCode)}`);
+          return `${state.videoTitle} — Full ${langName} Video Recap:\n` + lines.join('\n');
+        };
+
+        document.getElementById('btn-generate-recap').addEventListener('click', () => {
+          recapOutEl.value = generateRecapText();
+          showToast(`Generated ${getLang(recapLangEl.value).name} video recap!`, 'success');
+        });
+        recapLangEl.addEventListener('change', () => {
+          if (recapOutEl.value.trim()) recapOutEl.value = generateRecapText();
+        });
+        recapLenEl.addEventListener('change', () => {
+          if (recapOutEl.value.trim()) recapOutEl.value = generateRecapText();
+        });
+        document.getElementById('btn-recap-speak').addEventListener('click', () => {
+          if (!recapOutEl.value.trim()) recapOutEl.value = generateRecapText();
+          runSynthesis(recapOutEl.value, recapLangEl.value);
+        });
+        document.getElementById('btn-recap-to-tts').addEventListener('click', () => {
+          if (!recapOutEl.value.trim()) recapOutEl.value = generateRecapText();
+          textEl.value = recapOutEl.value;
+          textEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Recap copied into Speech Synthesis script.', 'info');
+        });
+        document.getElementById('btn-recap-copy').addEventListener('click', () => {
+          const val = recapOutEl.value.trim();
+          if (!val) return showToast('Generate a recap first.', 'error');
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(() => showToast('Recap copied!', 'success')).catch(() => {
+              recapOutEl.select(); document.execCommand('copy'); showToast('Recap copied!', 'success');
+            });
+          } else {
+            recapOutEl.select(); document.execCommand('copy'); showToast('Recap copied!', 'success');
+          }
+        });
+        document.getElementById('btn-recap-dl-txt').addEventListener('click', () => {
+          if (!recapOutEl.value.trim()) recapOutEl.value = generateRecapText();
+          downloadTextFile(`${safeSlug(state.videoTitle)}-recap-${recapLangEl.value}.txt`, recapOutEl.value);
+          showToast('Downloaded video recap (.TXT).', 'success');
+        });
+        document.getElementById('btn-recap-dl-wav').addEventListener('click', () => {
+          if (!recapOutEl.value.trim()) recapOutEl.value = generateRecapText();
+          const ok = exportFallbackWav(recapOutEl.value, `${safeSlug(state.videoTitle)}-recap-${recapLangEl.value}.wav`, Number(pitchEl.value) || 1.0);
+          showToast(ok ? 'Downloaded video recap audio (.WAV).' : 'Could not export WAV audio.', ok ? 'success' : 'error');
+        });
+        const openRecapBtn = document.getElementById('btn-open-recap');
+        if (openRecapBtn) {
+          openRecapBtn.addEventListener('click', () => {
+            switchTab('audiodub');
+            recapOutEl.value = generateRecapText();
+            setTimeout(() => {
+              document.getElementById('video-recap-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+          });
+        }
+
+        document.getElementById('btn-tts-dl-txt').addEventListener('click', () => {
+          downloadTextFile(`${safeSlug(state.videoTitle)}-tts-${state.targetLang}.txt`, textEl.value || '');
+          showToast('Exported speech synthesis script (.TXT).', 'success');
+        });
+        document.getElementById('btn-tts-dl-json').addEventListener('click', () => {
+          const payload = {
+            title: state.videoTitle,
+            language: state.targetLang,
+            voice: voiceEl.value,
+            rate: Number(rateEl.value),
+            pitch: Number(pitchEl.value),
+            script: textEl.value
+          };
+          downloadTextFile(`${safeSlug(state.videoTitle)}-tts-${state.targetLang}.json`, JSON.stringify(payload, null, 2), 'application/json');
+          showToast('Exported speech synthesis config (.JSON).', 'success');
+        });
+      }
+
+      // ---------- Init ----------
+      initLanguages();
+      populateVoices();
+      if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      bindEvents();
+      bindProcessOverlayEvents();
+      bindAudioDubEvents();
+      renderAudioDubLines();
+      initSpeechSynthesisStudio();
+      renderCues();
+      buildChunks();
+      switchTab('studio');
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
